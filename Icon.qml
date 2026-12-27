@@ -10,6 +10,19 @@ Item {
     property real size: 20
 
     readonly property var glyphs: ({
+            menu: { fill: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", line: "" },
+            find: { fill: "", line: "M3 3h10v10H3zM13 13l5 5" },
+            terminal: { fill: "", line: "M2 4l6 6-6 6M10 16h8" },
+            calculator: { fill: "M6 5h8v3H6zM6 11h3v2H6zM11 11h3v2h-3zM6 14h3v2H6zM11 14h3v2h-3z", line: "M3 2h14v16H3z" },
+            sun: { fill: "M6 6h8v8H6zM9 0h2v4H9zM9 16h2v4H9zM0 9h4v2H0zM16 9h4v2h-4z", line: "" },
+            cloud: { fill: "M6 4h7v4h5v8H2V9h4z", line: "" },
+            rain: { fill: "M3 3h14v7H3z", line: "M5 12v5M10 13v5M15 12v5" },
+            snow: { fill: "M3 3h14v7H3zM4 12h3v3H4zM9 15h3v3H9zM14 12h3v3h-3z", line: "" },
+            storm: { fill: "M3 2h14v7H3zM10 9h4l-3 4h3l-6 7 2-5H7z", line: "" },
+            fog: { fill: "M3 3h14v3H3zM1 8h14v3H1zM5 13h14v3H5z", line: "" },
+            wind: { fill: "", line: "M1 6h11V2M1 10h16V6M1 14h9v4" },
+            sunset: { fill: "M5 8h10v5H5zM9 2h2v4H9zM1 15h18v3H1z", line: "" },
+            thermometer: { fill: "M7 12h6v6H7zM9 5h2v8H9z", line: "M7 12V2h6v10" },
             sliders: { fill: "M2 11h5v4H2zM8 4h5v4H8zM14 9h4v4h-4z", line: "M4.5 2v16M10.5 2v16M16 2v16" },
             flat: { fill: "", line: "M3 4v12M17 4v12M3 10h14" },
             volume: { fill: "M2 7h4l5-4v14l-5-4H2z", line: "M14 7v6M17.5 4v12" },

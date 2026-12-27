@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 
@@ -17,8 +18,8 @@ PanelWindow {
     exclusiveZone: Theme.tile + Theme.gap
     color: "transparent"
 
-    // Only takes the keyboard while a Wi-Fi password is being typed
-    WlrLayershell.keyboardFocus: wifi.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Only takes the keyboard for the launcher, or while a Wi-Fi password is being typed
+    WlrLayershell.keyboardFocus: menu.open || wifi.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region {
         Region {
@@ -42,17 +43,50 @@ PanelWindow {
         Reach { section: bell }
         Reach { section: battery }
         Reach { section: power }
+        Reach { section: menu }
+        Reach { section: weather }
     }
 
     HoverGate {
         id: hover
     }
 
+    // Clicking anywhere else puts the launcher away
+    HyprlandFocusGrab {
+        active: menu.open && hover.pinned
+        windows: [root]
+        onCleared: if (menu.open) menu.close()
+    }
+    Connections {
+        target: Launch
+        function onToggled(): void {
+            const screen = Hyprland.focusedMonitor?.name ?? "";
+            if (screen === "" || screen === root.screen?.name)
+                menu.toggle();
+        }
+    }
+
+    LauncherTile {
+        id: menu
+        gate: hover
+        x: Theme.gap
+        y: Theme.gap
+    }
+
     Workspaces {
         id: workspaces
         gate: hover
         screen: root.screen
-        x: Theme.gap
+        x: 56
+        y: Theme.gap
+    }
+
+    // Hides on screens too narrow to fit it beside the workspaces
+    WeatherTile {
+        id: weather
+        gate: hover
+        visible: x > workspaces.x + workspaces.width
+        x: clock.x - width - Theme.gap
         y: Theme.gap
     }
 

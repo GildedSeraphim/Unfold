@@ -2,7 +2,7 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: workspaces, clock, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
+So far: launcher, workspaces, weather, clock, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
 
 ## Try it
 
@@ -18,6 +18,33 @@ plays every animation at a fifth of the speed.
     UNFOLD_FONT=saira qs -p ~/Github/unfold
 
 tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the one you like in `Theme.qml`.
+
+## Launcher
+
+- Hover it, or open it from the keyboard (below). Start typing to search
+- Arrow keys move, Enter opens, Escape clears and then closes
+- Sums work: `12*4`, `15% * 80`, `(3+4)^2`. Enter copies the answer
+- Commands work: lock, sleep, restart, shut down, mute. Restart and shut down need Enter twice
+- Start with `>` to run a shell command, like `> firefox`
+- Your most opened apps get the biggest tiles. Scroll or keep pressing down for the rest
+
+To open it by tapping Super, add this to your Hyprland config. Take out any other launcher on that key first.
+
+In a Lua config:
+
+    hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("qs -p ~/Github/unfold ipc call launcher toggle"), { release = true })
+
+In an older one:
+
+    bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
+
+## Weather
+
+- The tile says what's about to change, or the temperature if nothing is
+- Hover a day to turn everything above it into that day
+- Click the tile: check again now
+- The forecast is from [open-meteo.com](https://open-meteo.com)
+- It finds you by asking [ipinfo.io](https://ipinfo.io) where your internet address is. That can be a town or two out, and a VPN will fool it. Set `place` in `Theme.qml` to use a town instead
 
 ## Media
 
@@ -104,6 +131,8 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 - `NoticeCard.qml`: one notification. `Cover.qml`: album art
 - `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
+- `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`: what the launcher finds, the launcher, and one tile in it
+- `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Roller.qml`: scrolling
 - `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in

@@ -32,6 +32,21 @@ QtObject {
             leaving.restart();
     }
 
+    // Opens straight away and stays open, for things opened from the keyboard
+    function show(key: string): void {
+        entering.stop();
+        leaving.stop();
+        open = key;
+        pinned = true;
+    }
+    function shut(): void {
+        entering.stop();
+        leaving.stop();
+        pinned = false;
+        leaving.stop();
+        open = "";
+    }
+
     readonly property Timer entering: Timer {
         interval: Theme.openDelay
         onTriggered: root.open = root.over

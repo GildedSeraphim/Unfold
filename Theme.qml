@@ -52,6 +52,9 @@ Singleton {
     // Look lyrics up on lrclib.net. It's sent the name of what you're playing.
     readonly property bool lyrics: true
 
+    // Where the weather is for, like "Dublin". Empty guesses from your internet address.
+    readonly property string place: ""
+
     // The same name always gets the same colour
     function colorFor(name: string): color {
         const colors = [pink, orange, yellow, green, blue, violet];

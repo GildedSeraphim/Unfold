@@ -1,0 +1,179 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+// What the launcher can find: apps, commands and sums.
+Singleton {
+    id: root
+
+    // qs -p ~/Github/unfold ipc call launcher toggle
+    signal toggled
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void {
+            root.toggled();
+        }
+    }
+
+    // How often each app gets opened, so the ones you use get the big tiles
+    property var counts: ({})
+    FileView {
+        id: store
+        path: Quickshell.statePath("launches.json")
+        printErrors: false
+        onLoaded: {
+            try {
+                root.counts = JSON.parse(text());
+            } catch (e) {}
+        }
+    }
+
+    // Until it's learned what you use, everyday apps go first
+    readonly property var everyday: ["WebBrowser", "TerminalEmulator", "FileManager", "IDE", "TextEditor", "Music", "Player", "InstantMessaging", "Chat", "Email", "Game", "Settings"]
+
+    readonly property var apps: DesktopEntries.applications.values.filter(entry => !entry.noDisplay && entry.name !== "").map(entry => {
+        const rank = everyday.findIndex(kind => entry.categories.includes(kind));
+        return {
+            key: entry.id,
+            name: entry.name,
+            icon: Quickshell.iconPath(entry.icon, true),
+            glyph: "",
+            color: Theme.colorFor(entry.name),
+            words: [entry.genericName, ...entry.keywords].join(" ").toLowerCase(),
+            seed: rank < 0 ? 0 : (everyday.length - rank) / 100,
+            verb: "Enter to open",
+            run: () => open(entry)
+        };
+    })
+    readonly property var commands: [
+        ["Lock", "lock", Theme.orange, "screen", ["loginctl", "lock-session"]],
+        ["Sleep", "moon", Theme.violet, "suspend", ["systemctl", "suspend"]],
+        ["Restart", "restart", Theme.orange, "reboot", ["systemctl", "reboot"], true],
+        ["Shut down", "power", Theme.red, "power off shutdown", ["systemctl", "poweroff"], true],
+        ["Mute", "muted", Theme.blue, "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]]
+    ].map(([name, glyph, color, words, command, confirm]) => ({
+        key: "command:" + name,
+        name, glyph, color, words,
+        icon: "",
+        seed: 0,
+        // Things you can't take back need Enter twice
+        confirm: confirm ?? false,
+        verb: "Enter to run",
+        run: () => Quickshell.execDetached(command)
+    }))
+    readonly property var everything: [...apps, ...commands]
+
+    function used(item: var): real {
+        return (counts[item.key] ?? 0) + item.seed;
+    }
+    readonly property var ranked: [...apps].sort((a, b) => used(b) - used(a) || a.name.localeCompare(b.name))
+
+    // Lower is better, -1 is no match
+    function score(item: var, query: string): int {
+        const name = item.name.toLowerCase();
+        if (name.startsWith(query))
+            return 0;
+        if (name.split(/[\s-]+/).some(word => word.startsWith(query)))
+            return 1;
+        if (item.words.split(/[\s;]+/).some(word => word.startsWith(query)))
+            return 2;
+        return query.length > 1 && name.includes(query) ? 3 : -1;
+    }
+    function search(text: string): var {
+        const query = text.trim().toLowerCase();
+        return everything.map(item => ({ item, score: score(item, query) })).filter(m => m.score >= 0).sort((a, b) => a.score - b.score || used(b.item) - used(a.item) || a.item.name.localeCompare(b.item.name)).map(m => m.item);
+    }
+
+    function open(entry: var): void {
+        const terminal = Quickshell.env("TERMINAL") || "kitty";
+        Quickshell.execDetached({
+            command: entry.runInTerminal ? [terminal, "-e", ...entry.command] : entry.command,
+            workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
+        });
+    }
+    function run(item: var): void {
+        if (apps.includes(item)) {
+            counts = Object.assign({}, counts, { [item.key]: (counts[item.key] ?? 0) + 1 });
+            store.setText(JSON.stringify(counts));
+        }
+        item.run();
+    }
+
+    // A sum, a shell command after ">", or nothing
+    function special(text: string): var {
+        const query = text.trim();
+        if (query.startsWith(">")) {
+            const line = query.slice(1).trim();
+            return line === "" ? null : {
+                key: "special", name: line, icon: "", glyph: "terminal", color: Theme.green, verb: "Enter to run",
+                run: () => Quickshell.execDetached(["sh", "-c", line])
+            };
+        }
+        const answer = sum(query);
+        return answer === null ? null : {
+            key: "special", name: answer, icon: "", glyph: "calculator", color: Theme.yellow, verb: "Enter to copy",
+            run: () => Quickshell.clipboardText = answer
+        };
+    }
+
+    // Works sums out by hand, so nothing you type ever runs as code
+    function sum(text: string): var {
+        const line = text.replace(/\s+/g, "").replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/,/g, "");
+        if (!/\d/.test(line) || !/\d[%)]*[-+*\/^%]|\(/.test(line) || /[^\d.+\-*\/^%()]/.test(line))
+            return null;
+        let at = 0;
+        function part() {
+            if (line[at] === "-") {
+                at++;
+                return -power();
+            }
+            if (line[at] === "(") {
+                at++;
+                const inside = plus();
+                if (line[at++] !== ")")
+                    return NaN;
+                return inside;
+            }
+            const digits = /^(\d+\.?\d*|\.\d+)/.exec(line.slice(at));
+            if (!digits)
+                return NaN;
+            at += digits[0].length;
+            return Number(digits[0]);
+        }
+        function percent() {
+            let value = part();
+            // "50%" is a half, but "7%3" is what's left over
+            while (line[at] === "%" && !/[\d(.]/.test(line[at + 1] ?? "")) {
+                value /= 100;
+                at++;
+            }
+            return value;
+        }
+        function power() {
+            const base = percent();
+            if (line[at] !== "^")
+                return base;
+            at++;
+            return Math.pow(base, power());
+        }
+        function times() {
+            let value = power();
+            while (line[at] === "*" || line[at] === "/" || line[at] === "%") {
+                const sign = line[at++];
+                const next = power();
+                value = sign === "*" ? value * next : sign === "/" ? value / next : value % next;
+            }
+            return value;
+        }
+        function plus() {
+            let value = times();
+            while (line[at] === "+" || line[at] === "-")
+                value = line[at++] === "+" ? value + times() : value - times();
+            return value;
+        }
+        const answer = plus();
+        return at === line.length && isFinite(answer) ? String(Number(answer.toPrecision(12))) : null;
+    }
+}
