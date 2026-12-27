@@ -13,7 +13,7 @@ PanelWindow {
 
     // The window is taller than the bar so there's room to unfold into.
     // Only the bar's height is reserved, and the mask lets clicks through the rest.
-    implicitHeight: Theme.tile + Theme.gap + 440
+    implicitHeight: Theme.tile + Theme.gap + 640
     exclusiveZone: Theme.tile + Theme.gap
     color: "transparent"
 

@@ -14,12 +14,23 @@ Section {
 
     key: "media"
     width: 184
-    steps: 6
+    steps: 9
     spanWidth: 472
-    spanHeight: Media.players.length > 1 ? 344 : 296
+    spanHeight: deepest
+
+    // Where the equalizer starts, below the row of apps when there is one
+    readonly property int lower: Media.players.length > 1 ? 352 : 304
+    readonly property int depth: lower + 184 + (!Theme.lyrics ? 0 : Lyrics.state === "found" ? 144 : 48)
+    // Never shrinks while it's open, so it can't close under the mouse
+    property int deepest: depth
+    onDepthChanged: deepest = open ? Math.max(deepest, depth) : depth
 
     onClicked: Media.player?.togglePlaying()
-    onOpenChanged: Media.listening = open
+    onOpenChanged: {
+        Media.listening = open;
+        Effects.listening = open;
+        deepest = depth;
+    }
 
     Component.onCompleted: {
         // Drop the bindings, so a new track can wait for the fold
@@ -303,5 +314,137 @@ Section {
                 onClicked: Media.pick(source.modelData)
             }
         }
+    }
+
+    // Easy Effects: on or off, which preset, and back to flat
+    component Key: Block {
+        id: key
+        property string icon
+        property bool lit: false
+        property bool usable: true
+        signal pressed
+
+        section: root
+        y: root.lower
+        width: Theme.tile
+        height: Theme.tile
+
+        Rectangle {
+            anchors.fill: parent
+            color: key.lit ? Theme.pink : touch.containsPress ? Theme.idle : Theme.smoke
+            Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
+        }
+        Icon {
+            x: 10
+            y: 10
+            name: key.icon
+            color: key.lit ? Theme.ink : Theme.paper
+            opacity: key.usable ? 1 : 0.3
+        }
+        MouseArea {
+            id: touch
+            anchors.fill: parent
+            enabled: key.usable
+            cursorShape: Qt.PointingHandCursor
+            onClicked: key.pressed()
+        }
+    }
+
+    Key {
+        step: 4
+        icon: "sliders"
+        lit: Effects.on
+        usable: Effects.ready
+        onPressed: Effects.toggle()
+    }
+    Key {
+        step: 5
+        x: 48
+        icon: "previous"
+        usable: Effects.connected && Effects.presets.length > 1
+        onPressed: Effects.step(-1)
+    }
+    Block {
+        section: root
+        step: 5
+        x: 96
+        y: root.lower
+        width: 280
+        height: Theme.tile
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.smoke
+        }
+        // The preset, or the band under the mouse
+        Label {
+            x: 14
+            width: parent.width - 28 - gain.width
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: curve.bandName || Effects.preset || "Equalizer"
+            font.pixelSize: 16
+            elide: Text.ElideRight
+        }
+        Label {
+            id: gain
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: curve.bandGain
+            font.pixelSize: 16
+        }
+    }
+    Key {
+        step: 6
+        x: 384
+        icon: "next"
+        usable: Effects.connected && Effects.presets.length > 1
+        onPressed: Effects.step(1)
+    }
+    Key {
+        step: 6
+        x: 432
+        icon: "flat"
+        usable: Effects.ready && Effects.gains.some(g => g !== 0)
+        onPressed: Effects.flatten()
+    }
+    Curve {
+        id: curve
+        section: root
+        step: 7
+        y: root.lower + 48
+    }
+
+    // One line of news until there are lyrics, then the lyrics unfold in its place
+    Block {
+        section: root
+        step: 8
+        held: !Theme.lyrics || Lyrics.state === "found"
+        y: root.lower + 192
+        width: 472
+        height: Theme.tile
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.smoke
+        }
+        Label {
+            x: 14
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: ({
+                looking: "Looking for lyrics",
+                instrumental: "Instrumental",
+                failed: "Couldn't reach the lyrics library"
+            })[Lyrics.state] ?? "No lyrics for this one"
+            font.pixelSize: 16
+        }
+    }
+    Verses {
+        section: root
+        step: 8
+        y: root.lower + 192
     }
 }

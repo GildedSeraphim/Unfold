@@ -49,6 +49,9 @@ Singleton {
     // Take over notifications from your other shell
     readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") === "1"
 
+    // Look lyrics up on lrclib.net. It's sent the name of what you're playing.
+    readonly property bool lyrics: true
+
     // The same name always gets the same colour
     function colorFor(name: string): color {
         const colors = [pink, orange, yellow, green, blue, violet];

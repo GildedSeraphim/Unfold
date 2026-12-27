@@ -27,6 +27,19 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - The bars are your sound, bass on the left and treble on the right. They need [cava](https://github.com/karlstav/cava) installed. Change how they move in `cava.conf`
 - With more than one app playing, each gets a letter. Click one to switch
 
+### Equalizer
+
+Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), version 8.2.8 or newer. The preset needs an Equalizer in it.
+
+- Drag across the bars to draw a curve. Right click a bar: back to 0
+- The buttons, left to right: on or off, previous preset, next preset, flat
+- Changes are live but never saved over your presets. Load a preset again to undo them
+
+### Lyrics
+
+- They follow the song. Click a line to jump to it
+- They come from [lrclib.net](https://lrclib.net), which is sent the name, artist, album and length of what's playing. Set `lyrics` to `false` in `Theme.qml` to turn that off
+
 ## Volume
 
 - Hover: open
@@ -90,6 +103,7 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 - `Stem.qml`, `Entry.qml`: lists
 - `NoticeCard.qml`: one notification. `Cover.qml`: album art
 - `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
+- `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
 - `Roller.qml`: scrolling
 - `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in

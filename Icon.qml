@@ -10,6 +10,8 @@ Item {
     property real size: 20
 
     readonly property var glyphs: ({
+            sliders: { fill: "M2 11h5v4H2zM8 4h5v4H8zM14 9h4v4h-4z", line: "M4.5 2v16M10.5 2v16M16 2v16" },
+            flat: { fill: "", line: "M3 4v12M17 4v12M3 10h14" },
             volume: { fill: "M2 7h4l5-4v14l-5-4H2z", line: "M14 7v6M17.5 4v12" },
             muted: { fill: "M2 7h4l5-4v14l-5-4H2z", line: "M13.5 7l5 6M18.5 7l-5 6" },
             speaker: { fill: "M8 4h4v3H8zM7 10h6v6H7z", line: "M4 2h12v16H4z" },
