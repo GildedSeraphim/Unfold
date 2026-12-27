@@ -1,0 +1,74 @@
+pragma Singleton
+
+import Quickshell
+import QtQuick
+
+// Every colour, size and timing lives here.
+Singleton {
+    id: root
+
+    // Grid: 40px tiles, 8px gaps
+    readonly property int tile: 40
+    readonly property int gap: 8
+    readonly property int stroke: 3
+
+    readonly property color ink: "#120C20"
+    readonly property color paper: "#FFFFFF"
+    readonly property color yellow: "#FFD23F"
+    readonly property color pink: "#FF6B97"
+    readonly property color blue: "#58B4FF"
+    readonly property color violet: "#B08CFF"
+    readonly property color green: "#4FE0A0"
+    readonly property color orange: "#FF8F4A"
+    readonly property color red: "#FF5A5A"
+
+    // How see-through the dark parts are
+    readonly property color smoke: Qt.alpha(ink, 0.8)
+    readonly property color idle: Qt.alpha(paper, 0.34)
+    readonly property real tint: 0.45
+
+    // Pick one: chivo, barlow, archivo, schibsted, saira, chakra
+    // Or try one without editing: UNFOLD_FONT=barlow qs -p ~/Github/unfold
+    readonly property string fontChoice: Quickshell.env("UNFOLD_FONT") || "barlow"
+    readonly property var fonts: ({
+            chivo: ["ChivoMono.ttf"],
+            barlow: ["Barlow-SemiBold.ttf", "Barlow-Bold.ttf"],
+            archivo: ["Archivo.ttf"],
+            schibsted: ["SchibstedGrotesk.ttf"],
+            saira: ["Saira.ttf"],
+            chakra: ["ChakraPetch-SemiBold.ttf", "ChakraPetch-Bold.ttf"]
+        })
+    readonly property var fontFiles: fonts[fontChoice] ?? fonts.barlow
+    readonly property bool variableFont: fontFiles.length === 1
+    readonly property bool fontReady: regular.status === FontLoader.Ready && (variableFont || bold.status === FontLoader.Ready)
+    readonly property string font: fontReady ? regular.name : "sans-serif"
+
+    // UNFOLD_SLOW=1 plays everything at a fifth of the speed
+    readonly property real pace: Quickshell.env("UNFOLD_SLOW") ? 5 : 1
+
+    // Hover
+    readonly property int openDelay: 70
+    readonly property int closeDelay: 260
+
+    // Motion, in ms
+    readonly property int stretchTime: 260 * pace
+    readonly property int swingTime: 380 * pace
+    readonly property int fillTime: 420 * pace
+    readonly property int openStep: 42 * pace
+    readonly property int closeTime: 115 * pace
+    readonly property int closeStep: 5 * pace
+
+    readonly property list<real> outCurve: [0.2, 0.9, 0.3, 1, 1, 1]
+    readonly property list<real> swingCurve: [0.2, 1.25, 0.35, 1, 1, 1]
+    readonly property list<real> inCurve: [0.5, 0, 0.9, 0.5, 1, 1]
+
+    FontLoader {
+        id: regular
+        source: Qt.resolvedUrl("fonts/" + root.fontFiles[0])
+    }
+    // Some fonts keep bold in a second file
+    FontLoader {
+        id: bold
+        source: root.fontFiles.length > 1 ? Qt.resolvedUrl("fonts/" + root.fontFiles[1]) : ""
+    }
+}

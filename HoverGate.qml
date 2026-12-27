@@ -1,0 +1,38 @@
+import QtQuick
+
+// Decides which section is open. One per bar.
+// Opening waits a beat, so sweeping across the bar doesn't set everything off.
+// Closing waits longer, so slipping off an edge doesn't slam it shut.
+QtObject {
+    id: root
+
+    property string open: ""
+    property string over: ""
+
+    function enter(key: string): void {
+        over = key;
+        leaving.stop();
+        if (open !== key)
+            entering.restart();
+        else
+            entering.stop();
+    }
+
+    function leave(key: string): void {
+        // Ignore a late "leave" from a section the mouse already moved on from
+        if (over !== key)
+            return;
+        over = "";
+        entering.stop();
+        leaving.restart();
+    }
+
+    readonly property Timer entering: Timer {
+        interval: Theme.openDelay
+        onTriggered: root.open = root.over
+    }
+    readonly property Timer leaving: Timer {
+        interval: Theme.closeDelay
+        onTriggered: root.open = ""
+    }
+}
