@@ -18,10 +18,12 @@ Item {
 
     // Keeps a block folded while its section is open, so its contents can be swapped
     property bool held: false
+    // Unfolds a block on its own, while the rest of its section stays closed
+    property bool pop: false
 
     default property alias content: body.data
 
-    readonly property bool shown: section.open && !held
+    readonly property bool shown: (section.open || pop) && !held
     readonly property bool stretches: hinge === "stretch"
     readonly property bool vertical: hinge === "top" || hinge === "bottom"
     readonly property int closeWait: Math.max(0, section.steps - step) * Theme.closeStep

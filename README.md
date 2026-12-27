@@ -2,7 +2,7 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: workspaces, clock, volume, Wi-Fi, Bluetooth and battery.
+So far: workspaces, clock, volume, Wi-Fi, Bluetooth, notifications, battery and power.
 
 ## Try it
 
@@ -52,6 +52,23 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Green means plugged in, red means 15% or less
 - Click a mode to switch power profile (needs power-profiles-daemon)
 
+## Notifications
+
+Only one shell can receive these at a time, so they stay with your other shell until you say otherwise. To try them here, stop the other shell and run:
+
+    UNFOLD_NOTIFY=1 qs -p ~/Github/unfold
+
+To keep them, set `notifications` to `true` in `Theme.qml`.
+
+- Click a card to open it, right click to dismiss it
+- Click the bell for quiet mode. Urgent ones still come through
+
+## Power
+
+- Click to lock or sleep
+- Hold for a second to restart or shut down
+- Locking needs a lock screen that listens for `loginctl lock-session`
+
 ## Files
 
 - `Theme.qml`: colours, sizes and timings
@@ -62,9 +79,10 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - `Audio.qml`: PipeWire
 - `MeterFace.qml`, `SwitchFace.qml`: what a closed tile looks like
 - `Stem.qml`, `Entry.qml`: lists
-- `Desktop.qml`, `Wifi.qml`: Hyprland and Wi-Fi
+- `NoticeCard.qml`: one notification
+- `Desktop.qml`, `Wifi.qml`, `Notices.qml`: Hyprland, Wi-Fi and notifications
 - `Roller.qml`: scrolling
-- `Workspace.qml`, `Clock.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BatteryTile.qml`: the sections, made from the parts above
+- `Workspace.qml`, `Clock.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in
 - `Bar.qml`: the window
 

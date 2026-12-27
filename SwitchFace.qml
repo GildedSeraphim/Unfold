@@ -9,6 +9,7 @@ Item {
     property string icon
     property color color: Theme.green
     property bool on: false
+    property int pips: 0
 
     anchors.fill: parent
 
@@ -29,7 +30,23 @@ Item {
     }
     Icon {
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.pips > 0 ? -4 : 0
         name: root.icon
         color: root.on ? Theme.ink : Theme.paper
+    }
+    // One small square each, up to four
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 5
+        spacing: 3
+        Repeater {
+            model: Math.min(4, root.pips)
+            Rectangle {
+                width: 5
+                height: 5
+                color: root.on ? Theme.ink : Theme.paper
+            }
+        }
     }
 }

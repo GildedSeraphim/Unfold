@@ -46,6 +46,18 @@ Singleton {
     // UNFOLD_SLOW=1 plays everything at a fifth of the speed
     readonly property real pace: Quickshell.env("UNFOLD_SLOW") ? 5 : 1
 
+    // Take over notifications from your other shell
+    readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") === "1"
+
+    // The same name always gets the same colour
+    function colorFor(name: string): color {
+        const colors = [pink, orange, yellow, green, blue, violet];
+        let at = 0;
+        for (const c of name)
+            at = (at * 31 + c.charCodeAt(0)) % 9973;
+        return colors[at % colors.length];
+    }
+
     // Hover
     readonly property int openDelay: 70
     readonly property int closeDelay: 260

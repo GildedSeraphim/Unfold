@@ -11,6 +11,8 @@ Block {
     property string note
     property string noteIcon
     property color color: Theme.green
+    // Colours the icon's square even when the row isn't on
+    property color iconColor: "transparent"
     property bool on: false
     property bool busy: false
     property bool pressable: true
@@ -19,7 +21,10 @@ Block {
     property alias field: fieldSlot.data
     property bool showField: false
 
-    readonly property color ink: on ? Theme.ink : Theme.paper
+    // Sits over the row's background, under its words
+    property alias overlay: overlaySlot.data
+
+    property color ink: on ? Theme.ink : Theme.paper
 
     signal pressed
 
@@ -49,12 +54,21 @@ Block {
             NumberAnimation { to: 1; duration: 350 }
         }
     }
+    Item {
+        id: overlaySlot
+        anchors.fill: parent
+    }
+    Rectangle {
+        width: Theme.tile
+        height: Theme.tile
+        color: root.iconColor
+    }
     Icon {
         x: 10
         y: 10
         name: root.icon
         visible: root.bars < 0
-        color: root.ink
+        color: root.iconColor.a > 0 ? Theme.ink : root.ink
     }
     Row {
         x: 10

@@ -38,7 +38,9 @@ PanelWindow {
         Reach { section: volume }
         Reach { section: wifi }
         Reach { section: bluetooth }
+        Reach { section: bell }
         Reach { section: battery }
+        Reach { section: power }
     }
 
     HoverGate {
@@ -81,11 +83,24 @@ PanelWindow {
         y: Theme.gap
     }
 
-    // The gap to its right is for notifications and power
+    BellTile {
+        id: bell
+        gate: hover
+        x: root.width - 208
+        y: Theme.gap
+    }
+
     BatteryTile {
         id: battery
         gate: hover
-        x: root.width - 208
+        x: root.width - 160
+        y: Theme.gap
+    }
+
+    PowerTile {
+        id: power
+        gate: hover
+        x: root.width - 48
         y: Theme.gap
     }
 }

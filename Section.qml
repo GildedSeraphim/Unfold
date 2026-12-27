@@ -19,6 +19,10 @@ Item {
     property int spanWidth: width
     property int spanHeight: height
 
+    // The space blocks take up when they've popped out on their own
+    property int popWidth: 0
+    property int popHeight: 0
+
     readonly property bool open: gate.open === key
     default property alias blocks: area.data
     property alias face: faceSlot.data

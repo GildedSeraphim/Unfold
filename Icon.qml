@@ -26,6 +26,10 @@ Item {
             keyboard: { fill: "M5 8h2v2H5zM9 8h2v2H9zM13 8h2v2h-2zM6 12h8v1.5H6z", line: "M2 5h16v11H2z" },
             gamepad: { fill: "M7 2h6v5h5v6h-5v5H7v-5H2V7h5z", line: "" },
             phone: { fill: "M8 14h4v2H8z", line: "M5 2h10v16H5z" },
+            bell: { fill: "M4 3h12v9h2v3H2v-3h2zM8 16.5h4v2H8z", line: "" },
+            clear: { fill: "", line: "M4 4l12 12M16 4L4 16" },
+            power: { fill: "", line: "M10 1.5v9M6 5H3v12h14V5h-3" },
+            restart: { fill: "M10 0l5 4.5L10 9z", line: "M11 4.5H4v12h12V9" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }
         })
     readonly property var glyph: glyphs[name] ?? { fill: "", line: "" }

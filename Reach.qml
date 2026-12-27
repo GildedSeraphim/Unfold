@@ -1,6 +1,6 @@
 import Quickshell
 
-// Where a section can be clicked: its tile, plus its blocks while it's open.
+// Where a section can be clicked: its tile, plus any blocks that are out.
 // Everywhere else, clicks go through to the windows below.
 Region {
     id: root
@@ -15,7 +15,7 @@ Region {
     Region {
         x: root.section.x + root.section.spanLeft
         y: root.section.y + root.section.height
-        width: root.section.open ? root.section.spanWidth : 0
-        height: root.section.open ? root.section.spanHeight - root.section.height : 0
+        width: root.section.open ? root.section.spanWidth : root.section.popWidth
+        height: Math.max(0, (root.section.open ? root.section.spanHeight : root.section.popHeight) - root.section.height)
     }
 }
