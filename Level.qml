@@ -10,6 +10,7 @@ Item {
     property color color: Theme.blue
     property string name
     property bool big: false
+    property bool interactive: true
 
     signal moved(value: real)
     signal muteToggled
@@ -74,6 +75,7 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        enabled: root.interactive
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         cursorShape: Qt.SizeVerCursor
         preventStealing: true

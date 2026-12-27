@@ -15,6 +15,17 @@ Item {
             speaker: { fill: "M8 4h4v3H8zM7 10h6v6H7z", line: "M4 2h12v16H4z" },
             previous: { fill: "M13 3v14L4 10z", line: "" },
             next: { fill: "M7 3v14l9-7z", line: "" },
+            wifi: { fill: "M2 13h3v5H2zM7 9h3v9H7zM12 5h3v13h-3zM17 1h2v17h-2z", line: "" },
+            bluetooth: { fill: "", line: "M5 6l10 8-5 4V2l5 4-10 8" },
+            battery: { fill: "M4 8h8v4H4zM18 8h2v4h-2z", line: "M2 5.5h15v9H2z" },
+            bolt: { fill: "M11 1L3 12h6l-1 7 9-11h-6z", line: "" },
+            moon: { fill: "M3 3h7v7h7v7H3z", line: "" },
+            square: { fill: "M4 4h12v12H4z", line: "" },
+            lock: { fill: "M3 9h14v9H3z", line: "M6 9V3h8v6" },
+            mouse: { fill: "M9 5h2v5H9z", line: "M5 2h10v16H5z" },
+            keyboard: { fill: "M5 8h2v2H5zM9 8h2v2H9zM13 8h2v2h-2zM6 12h8v1.5H6z", line: "M2 5h16v11H2z" },
+            gamepad: { fill: "M7 2h6v5h5v6h-5v5H7v-5H2V7h5z", line: "" },
+            phone: { fill: "M8 14h4v2H8z", line: "M5 2h10v16H5z" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }
         })
     readonly property var glyph: glyphs[name] ?? { fill: "", line: "" }

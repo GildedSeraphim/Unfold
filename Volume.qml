@@ -24,54 +24,14 @@ Section {
     onClicked: Audio.toggleMute(node)
     onScrolled: steps => Audio.setLevel(node, level + steps * 0.05)
 
-    face: [
-        // Tint shows the level behind the number
-        Rectangle {
-            x: Theme.tile
-            width: (parent.width - Theme.tile) * (root.muted ? 0 : Math.min(1, root.level))
-            height: parent.height
-            color: root.accent
-            opacity: Theme.tint
-        },
-        // Muted is "off", so it drops back to a frame
-        Rectangle {
-            anchors.fill: parent
-            visible: root.muted
-            color: "transparent"
-            border.width: Theme.stroke
-            border.color: Theme.idle
-        },
-        Rectangle {
-            width: Theme.tile
-            height: Theme.tile
-            visible: !root.muted
-            color: root.accent
-        },
-        // Colour floods down the tile, then carries on into the meter
-        Rectangle {
-            width: parent.width
-            height: root.open ? parent.height : 0
-            color: root.accent
-            Behavior on height {
-                NumberAnimation { duration: 120 * Theme.pace; easing.type: Easing.OutQuad }
-            }
-        },
-        Icon {
-            x: 10
-            y: 10
-            name: root.muted ? "muted" : "volume"
-            color: root.open || !root.muted ? Theme.ink : Theme.paper
-        },
-        Label {
-            x: Theme.tile
-            width: parent.width - Theme.tile
-            height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: root.muted ? "off" : Math.round(root.level * 100)
-            color: root.open ? Theme.ink : Theme.paper
-        }
-    ]
+    face: MeterFace {
+        section: root
+        icon: root.muted ? "muted" : "volume"
+        text: root.muted ? "off" : Math.round(root.level * 100)
+        value: root.level
+        color: root.accent
+        off: root.muted
+    }
 
     Block {
         id: master

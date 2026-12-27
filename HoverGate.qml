@@ -9,6 +9,10 @@ QtObject {
     property string open: ""
     property string over: ""
 
+    // Keeps the open section open while someone's typing in it
+    property bool pinned: false
+    onPinnedChanged: if (!pinned && over === "" && open !== "") leaving.restart()
+
     function enter(key: string): void {
         over = key;
         leaving.stop();
@@ -24,7 +28,8 @@ QtObject {
             return;
         over = "";
         entering.stop();
-        leaving.restart();
+        if (!pinned)
+            leaving.restart();
     }
 
     readonly property Timer entering: Timer {

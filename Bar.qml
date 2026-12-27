@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
 
 PanelWindow {
@@ -16,6 +17,9 @@ PanelWindow {
     exclusiveZone: Theme.tile + Theme.gap
     color: "transparent"
 
+    // Only takes the keyboard while a Wi-Fi password is being typed
+    WlrLayershell.keyboardFocus: wifi.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
     mask: Region {
         Region {
             x: workspaces.x
@@ -32,6 +36,9 @@ PanelWindow {
         }
         Reach { section: clock }
         Reach { section: volume }
+        Reach { section: wifi }
+        Reach { section: bluetooth }
+        Reach { section: battery }
     }
 
     HoverGate {
@@ -57,6 +64,28 @@ PanelWindow {
         id: volume
         gate: hover
         x: root.width - 416
+        y: Theme.gap
+    }
+
+    WifiTile {
+        id: wifi
+        gate: hover
+        x: root.width - 304
+        y: Theme.gap
+    }
+
+    BluetoothTile {
+        id: bluetooth
+        gate: hover
+        x: root.width - 256
+        y: Theme.gap
+    }
+
+    // The gap to its right is for notifications and power
+    BatteryTile {
+        id: battery
+        gate: hover
+        x: root.width - 208
         y: Theme.gap
     }
 }

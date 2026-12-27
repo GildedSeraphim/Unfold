@@ -9,8 +9,8 @@ Region {
 
     x: section.x
     y: section.y
-    width: section.width
-    height: section.height
+    width: section.visible ? section.width : 0
+    height: section.visible ? section.height : 0
 
     Region {
         x: root.section.x + root.section.spanLeft
