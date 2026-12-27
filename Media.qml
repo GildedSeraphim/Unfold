@@ -1,8 +1,8 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
-import Quickshell.Services.Pipewire
 import QtQuick
 
 Singleton {
@@ -67,26 +67,27 @@ Singleton {
         onTriggered: root.player?.positionChanged()
     }
 
-    // The last second or so of real sound, newest last. Only listens while it's on screen.
-    readonly property int bars: 13
+    // Low notes on the left, high on the right, each from 0 to 1.
+    // cava does the listening, and only runs while the bars are on screen.
+    readonly property int bars: 22 // the same number as in cava.conf
     property bool listening: false
-    property var history: Array(bars).fill(0)
-    property real ceiling: 0.2
+    property var levels: Array(bars).fill(0)
+    property bool cavaMissing: false
 
-    PwNodePeakMonitor {
-        id: monitor
-        node: Pipewire.defaultAudioSink
-        enabled: root.listening && root.playing
-    }
-    Timer {
+    Process {
+        command: ["cava", "-p", Quickshell.shellPath("cava.conf")]
         running: root.listening
-        interval: 80
-        repeat: true
-        onTriggered: {
-            const peak = root.playing ? monitor.peak : 0;
-            // Measured against how loud it's been lately, so quiet songs still move
-            root.ceiling = Math.max(0.05, peak, root.ceiling * 0.985);
-            root.history = [...root.history.slice(1), Math.pow(peak / root.ceiling, 2.2)];
+        onRunningChanged: {
+            root.cavaMissing = !running && root.listening;
+            if (!running)
+                root.levels = Array(root.bars).fill(0);
+        }
+        stdout: SplitParser {
+            onRead: line => {
+                const heard = line.split(";");
+                if (heard.length >= root.bars)
+                    root.levels = heard.slice(0, root.bars).map(n => Math.min(1, n / 100));
+            }
         }
     }
 }

@@ -225,7 +225,7 @@ Section {
         }
     }
 
-    // Real sound, moving right to left
+    // Bass on the left, treble on the right
     Block {
         section: root
         step: 3
@@ -239,11 +239,12 @@ Section {
             color: Theme.smoke
         }
         Row {
-            x: 12
+            x: 10
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            height: 80
+            anchors.bottomMargin: 10
+            height: 84
             spacing: 4
+            visible: !Media.cavaMissing
 
             Repeater {
                 model: Media.bars
@@ -251,12 +252,17 @@ Section {
                 Rectangle {
                     required property int index
                     anchors.bottom: parent.bottom
-                    width: 16
-                    // Whole 8px steps, so it stays blocky
-                    height: Math.max(8, Math.round((Media.history[index] ?? 0) * 10) * 8)
+                    width: 8
+                    height: 4 + (Media.levels[index] ?? 0) * 80
                     color: root.barColors[Math.floor(index * 6 / Media.bars)]
                 }
             }
+        }
+        Label {
+            anchors.centerIn: parent
+            visible: Media.cavaMissing
+            text: "Install cava to see the bars"
+            font.pixelSize: 16
         }
     }
 

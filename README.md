@@ -24,7 +24,7 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Only there when something can play
 - Click the tile: play or pause. Click the cover: open the app
 - Drag the time to move through the track
-- The bars are real sound from your speakers
+- The bars are your sound, bass on the left and treble on the right. They need [cava](https://github.com/karlstav/cava) installed. Change how they move in `cava.conf`
 - With more than one app playing, each gets a letter. Click one to switch
 
 ## Volume
