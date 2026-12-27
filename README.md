@@ -2,11 +2,12 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: workspaces, clock, volume, Wi-Fi, Bluetooth, notifications, battery and power.
+So far: workspaces, clock, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
 
 ## Try it
 
-    qs -p ~/Github/unfold
+    git clone https://github.com/ItsXyzzy/Unfold
+    qs -p /unfold
 
 It runs beside whatever shell you already have. Ctrl+C stops it. Saving any file reloads it.
 
@@ -17,6 +18,14 @@ plays every animation at a fifth of the speed.
     UNFOLD_FONT=saira qs -p ~/Github/unfold
 
 tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the one you like in `Theme.qml`.
+
+## Media
+
+- Only there when something can play
+- Click the tile: play or pause. Click the cover: open the app
+- Drag the time to move through the track
+- The bars are real sound from your speakers
+- With more than one app playing, each gets a letter. Click one to switch
 
 ## Volume
 
@@ -79,10 +88,10 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 - `Audio.qml`: PipeWire
 - `MeterFace.qml`, `SwitchFace.qml`: what a closed tile looks like
 - `Stem.qml`, `Entry.qml`: lists
-- `NoticeCard.qml`: one notification
-- `Desktop.qml`, `Wifi.qml`, `Notices.qml`: Hyprland, Wi-Fi and notifications
+- `NoticeCard.qml`: one notification. `Cover.qml`: album art
+- `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
 - `Roller.qml`: scrolling
-- `Workspace.qml`, `Clock.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
+- `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in
 - `Bar.qml`: the window
 
