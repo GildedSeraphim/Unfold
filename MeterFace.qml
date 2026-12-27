@@ -53,9 +53,10 @@ Item {
         color: root.lit || !root.off ? Theme.ink : Theme.paper
     }
     Label {
-        x: Theme.tile
-        width: parent.width - Theme.tile
+        x: Theme.tile + 6
+        width: parent.width - Theme.tile - 12
         height: parent.height
+        elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.text

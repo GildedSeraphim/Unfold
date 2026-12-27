@@ -35,6 +35,7 @@ PanelWindow {
             height: open ? open.spanHeight - Theme.tile : 0
         }
         Reach { section: clock }
+        Reach { section: media }
         Reach { section: volume }
         Reach { section: wifi }
         Reach { section: bluetooth }
@@ -59,6 +60,15 @@ PanelWindow {
         id: clock
         gate: hover
         x: Math.round((root.width - width) / 2)
+        y: Theme.gap
+    }
+
+    // Hides on screens too narrow to fit it beside the clock
+    MediaTile {
+        id: media
+        gate: hover
+        visible: Media.player !== null && x > clock.x + clock.width
+        x: root.width - 608
         y: Theme.gap
     }
 
