@@ -1,0 +1,65 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Hyprland
+import QtQuick
+
+// Workspaces and windows, from Hyprland
+Singleton {
+    id: root
+
+    // Always five, up to ten if you use more
+    readonly property int count: {
+        const ids = Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0 && id <= 10);
+        return Math.max(5, ...ids);
+    }
+
+    function windows(id: int): var {
+        return Hyprland.toplevels.values.filter(t => t.workspace?.id === id);
+    }
+
+    function urgent(id: int): bool {
+        return Hyprland.workspaces.values.some(w => w.id === id && w.urgent);
+    }
+
+    // Newer Hyprland configs are written in Lua, which changes how commands look
+    function show(id: int): void {
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`);
+    }
+
+    function jumpTo(window: var): void {
+        const address = `address:0x${window.address}`;
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "${address}" })` : `focuswindow ${address}`);
+    }
+
+    // Window sizes only update when asked for
+    function refresh(): void {
+        Hyprland.refreshToplevels();
+    }
+
+    // "org.kde.dolphin" -> "Dolphin"
+    function appName(window: var): string {
+        const id = window?.lastIpcObject?.class || window?.title || "Window";
+        const last = id.split(".").filter(part => part !== "").pop() ?? id;
+        return last.charAt(0).toUpperCase() + last.slice(1).replace(/[-_]/g, " ");
+    }
+
+    // An app keeps its colour wherever it can. If two different apps on the same
+    // map would match, the later one moves along to the next free colour.
+    function appColors(windows: var): var {
+        const colors = [Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue, Theme.violet];
+        const chosen = {};
+        const taken = new Set();
+        for (const name of [...new Set(windows.map(w => appName(w)))].sort()) {
+            let at = 0;
+            for (const c of name)
+                at = (at * 31 + c.charCodeAt(0)) % 9973;
+            at %= colors.length;
+            for (let tries = 0; taken.has(at) && tries < colors.length; tries++)
+                at = (at + 1) % colors.length;
+            taken.add(at);
+            chosen[name] = colors[at];
+        }
+        return chosen;
+    }
+}

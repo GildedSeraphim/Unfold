@@ -71,19 +71,9 @@ Section {
         }
     }
 
-    // Touchpads send lots of tiny steps, so add them up into whole months
-    QtObject {
+    Roller {
         id: wheel
-        property real sum: 0
-
-        function roll(steps: real): void {
-            sum += steps;
-            const whole = Math.trunc(sum);
-            if (whole !== 0) {
-                sum -= whole;
-                root.turn(-whole);
-            }
-        }
+        onStepped: by => root.turn(-by)
     }
 
     face: [

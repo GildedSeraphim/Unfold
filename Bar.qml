@@ -17,12 +17,33 @@ PanelWindow {
     color: "transparent"
 
     mask: Region {
+        Region {
+            x: workspaces.x
+            y: workspaces.y
+            width: workspaces.width
+            height: workspaces.height
+        }
+        Region {
+            readonly property Section open: workspaces.unfolded
+            x: workspaces.x + (open?.x ?? 0)
+            y: workspaces.y + Theme.tile
+            width: open?.spanWidth ?? 0
+            height: open ? open.spanHeight - Theme.tile : 0
+        }
         Reach { section: clock }
         Reach { section: volume }
     }
 
     HoverGate {
         id: hover
+    }
+
+    Workspaces {
+        id: workspaces
+        gate: hover
+        screen: root.screen
+        x: Theme.gap
+        y: Theme.gap
     }
 
     Clock {

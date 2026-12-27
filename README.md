@@ -2,7 +2,7 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: the clock and the volume tile.
+So far: workspaces, the clock and volume.
 
 ## Try it
 
@@ -27,6 +27,13 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Click an app's letter, or middle click any level: mute
 - Click an output: switch to it
 
+## Workspaces
+
+- One small square per open window
+- Click: go there. Scroll: next or previous
+- Hover: a map of its windows. Click one to jump to it
+- Red means something there wants attention
+
 ## Clock
 
 - Hover: open the calendar
@@ -41,7 +48,9 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - `Level.qml`: a draggable meter
 - `HoverGate.qml`: decides which section is open
 - `Audio.qml`: PipeWire
-- `Volume.qml`, `Clock.qml`: the sections, made from the parts above
+- `Desktop.qml`: Hyprland
+- `Roller.qml`: scrolling
+- `Workspace.qml`, `Volume.qml`, `Clock.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in
 - `Bar.qml`: the window
 
