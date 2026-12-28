@@ -25,7 +25,7 @@ It runs beside the bar you already have, and Ctrl+C stops it.
 Like it? Three things to do next:
 
 1. Put your name in `Theme.qml`, next to `me`. It's on the lock screen.
-2. Add some pictures or videos to the `Wallpaper` folder. Make it if it isn't there.
+2. Type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
 3. [Start it with Hyprland and give it some keys](guide/setup.md).
 
 > [!IMPORTANT]

@@ -13,9 +13,10 @@ Singleton {
     readonly property var all: Array.from({ length: folder.count }, (_, i) => folder.get(i, "filePath"))
     readonly property var files: all.filter(path => !moves(path) || path in stills)
     property string chosen: ""
-    // If the one you chose has gone, the first one stands in.
+    // What a new install starts with, and what stands in if the one you chose has gone
+    readonly property string spare: files.find(path => path.endsWith("/Dusk.png")) ?? files[0] ?? ""
     // At first a video only looks like it's gone, so that one gets a moment.
-    readonly property string picture: files.includes(chosen) || !looked && all.includes(chosen) ? chosen : files[0] ?? ""
+    readonly property string picture: files.includes(chosen) || !looked && all.includes(chosen) ? chosen : spare
     readonly property int at: files.indexOf(picture)
 
     function use(path: string): void {

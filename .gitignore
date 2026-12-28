@@ -1,2 +1,10 @@
-# Wallpapers stay on this computer
-/Wallpaper/
+# Wallpapers stay on this computer, except the ones unfold comes with
+/Wallpaper/*
+!/Wallpaper/Autumn.png
+!/Wallpaper/Autumn live.mp4
+!/Wallpaper/Dusk.png
+!/Wallpaper/Dusk live.mp4
+!/Wallpaper/Morning.png
+!/Wallpaper/Morning live.mp4
+!/Wallpaper/Night.png
+!/Wallpaper/Night live.mp4

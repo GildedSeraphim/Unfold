@@ -55,7 +55,8 @@ Type `!wallpaper` in the launcher.
 
 About the files:
 
-- Put pictures in the `Wallpaper` folder. Git ignores it, so they stay on your computer
+- unfold comes with four, and a moving version of each: Dusk, Morning, Night and Autumn
+- Put your own in the `Wallpaper` folder. Git ignores those, so they stay on your computer
 - The desktop and the lock screen always show the same one
 - To use a different folder, set `wallpapers` in `Theme.qml`
 - Videos work too: mp4, webm, mkv, mov and gif. They never make a sound
