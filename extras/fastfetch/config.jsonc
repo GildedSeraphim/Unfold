@@ -1,0 +1,67 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "data",
+        "source": "$1███████████ $2█████\n$1███████████ $2█████\n$1███████████ $3▄▄▄▄▄\n$1███████████ $3█████\n$1▀▀▀▀▀▀▀▀▀▀▀ $3▀▀▀▀▀\n$4█████ $5█████ $6█████\n$4█████ $5█████ $6█████",
+        "color": {
+            "1": "38;2;255;107;151",
+            "2": "38;2;255;143;74",
+            "3": "38;2;255;210;63",
+            "4": "38;2;79;224;160",
+            "5": "38;2;88;180;255",
+            "6": "38;2;176;140;255"
+        },
+        "padding": {
+            "top": 1,
+            "left": 0,
+            "right": 3
+        }
+    },
+    "display": {
+        "separator": " "
+    },
+    "modules": [
+        {
+            "type": "break"
+        },
+        {
+            "type": "os",
+            "key": "{#1;38;2;18;12;32;48;2;255;107;151} system   {#}",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "kernel",
+            "key": "{#1;38;2;18;12;32;48;2;255;143;74} kernel   {#}",
+            "format": "{release}"
+        },
+        {
+            "type": "wm",
+            "key": "{#1;38;2;18;12;32;48;2;255;210;63} desktop  {#}",
+            "format": "{pretty-name} {version}"
+        },
+        {
+            "type": "packages",
+            "key": "{#1;38;2;18;12;32;48;2;79;224;160} packages {#}",
+            "format": "{all}"
+        },
+        {
+            "type": "memory",
+            "key": "{#1;38;2;18;12;32;48;2;88;180;255} memory   {#}",
+            "format": "{used} of {total}"
+        },
+        {
+            "type": "disk",
+            "key": "{#1;38;2;18;12;32;48;2;176;140;255} disk     {#}",
+            "format": "{size-used} of {size-total}",
+            "folders": "/"
+        },
+        {
+            "type": "uptime",
+            "key": "{#1;38;2;18;12;32;48;2;255;107;151} up       {#}",
+            "format": "{?days}{days}d {?}{hours}h {minutes}m"
+        },
+        {
+            "type": "break"
+        }
+    ]
+}

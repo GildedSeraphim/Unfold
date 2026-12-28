@@ -132,6 +132,34 @@ unfold can colour the border of the window you're using to match its workspace. 
 
 Square corners, a 3px border and 8px gaps match the bar.
 
+## kitty
+
+unfold also writes the colours for kitty's cursor, selection and links to `~/.local/state/unfold/kitty.conf`, and tells any open kitty to read them. Add this to the end of `kitty.conf`:
+
+    include ${HOME}/.local/state/unfold/kitty.conf
+
+Or use the whole look, with tabs like the workspaces. It needs JetBrains Mono. This replaces your `kitty.conf`, so keep a copy of yours first:
+
+    cp -r ~/Github/unfold/extras/kitty/* ~/.config/kitty/
+
+It opens fish, so take out `shell fish` if you use something else.
+
+## fastfetch
+
+The squares from the launcher, and labels in the same colours:
+
+    mkdir -p ~/.config/fastfetch
+    ln -sf ~/Github/unfold/extras/fastfetch/config.jsonc ~/.config/fastfetch/
+
+## fish prompt
+
+Blocks for your folder, the branch (green when clean, yellow with how many files changed), anything that took over three seconds, and the code when something fails:
+
+    mkdir -p ~/.config/fish/functions
+    cp ~/Github/unfold/extras/fish/fish_prompt.fish ~/.config/fish/functions/
+
+Delete that file to go back to the one you had.
+
 ## Volume and brightness keys
 
 - Blocks fold out from the right of the screen when either one changes, whatever changed it, and go away by themselves
@@ -271,7 +299,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 
 - `Theme.qml`: colours, sizes and timings
 - `Hues.qml`: picks colours from the wallpaper
-- `Borders.qml`: tells Hyprland the colours for window borders
+- `Borders.qml`: tells Hyprland the colours for window borders, and kitty the ones for its cursor
 - `Section.qml`: a tile plus the things that unfold from it
 - `Block.qml`: one square, hinged on one edge
 - `Level.qml`: a draggable meter
