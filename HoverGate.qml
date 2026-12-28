@@ -9,6 +9,10 @@ QtObject {
     property string open: ""
     property string over: ""
 
+    // Whether the bar hides, and whether it's hidden now
+    property bool tucks: false
+    property bool tucked: false
+
     // Keeps the open section open while someone's typing in it
     property bool pinned: false
     onPinnedChanged: if (!pinned && over === "" && open !== "") leaving.restart()

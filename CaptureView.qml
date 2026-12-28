@@ -199,7 +199,7 @@ Item {
         Rectangle {
             id: flash
             anchors.fill: parent
-            color: Theme.paper
+            color: Theme.white
             opacity: 0
             function go(): void {
                 opacity = 0.85;
@@ -209,6 +209,7 @@ Item {
         }
 
         Label {
+            color: Theme.white
             id: counter
             property int number: 0
             property real lean: 0
@@ -340,7 +341,7 @@ Item {
             x: 10
             y: 10
             name: key.icon
-            color: key.on ? Theme.ink : Theme.paper
+            color: key.on ? Theme.ink : Theme.white
         }
         Label {
             id: words
@@ -349,7 +350,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: key.label
             font.pixelSize: 16
-            color: key.on ? Theme.ink : Theme.paper
+            color: key.on ? Theme.ink : Theme.white
         }
         MouseArea {
             id: press

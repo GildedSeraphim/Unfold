@@ -247,7 +247,7 @@ Section {
         Label {
             anchors.centerIn: parent
             text: choice.text
-            color: choice.on ? Theme.ink : Theme.paper
+            color: choice.on ? Theme.reverse : Theme.paper
             font.pixelSize: 16
         }
         MouseArea {

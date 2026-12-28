@@ -18,7 +18,7 @@ Singleton {
     readonly property string wanted: {
         const c = Theme.picked;
         const list = [c.pink, c.orange, c.yellow, c.green, c.blue].map(hex => `"${hex.replace("#", "").toUpperCase()}"`);
-        return `-- Written by unfold. Changes here won't last.\nreturn { ${list.join(", ")} }\n`;
+        return `-- Written by unfold. Changes here won't last.\nreturn { ${list.join(", ")}, glass = ${Prefs.tiles === "glass"} }\n`;
     }
     property string written: ""
     // kitty's tabs read the list above. This is for the rest of it.

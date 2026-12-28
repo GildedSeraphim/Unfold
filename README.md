@@ -40,6 +40,26 @@ In an older one:
 
     bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
 
+## Settings
+
+Type `!settings` in the launcher (`!se` is enough), or give it a key:
+
+    qs -p ~/Github/unfold ipc call launcher settings
+
+- Everything changes as you pick it. Enter keeps it, Escape puts it all back
+- Tiles can be smoke, glass, black or white. White changes the menus too, but not the lock screen or the password prompt
+- Workspaces can be numbers, dots or kanji. Kanji need a font that has them, like `noto-fonts-cjk`
+- Tucks away folds the bar into the top of the screen and gives windows the space. Touch the top edge to get it back. It also looks in when you change workspace
+- Surprise me shuffles the look. It leaves alone what's shown and how the bar behaves
+- To blur what's behind glass tiles, copy the `unfold-glass` rule below into a Lua Hyprland config, after reading `~/.local/state/unfold/borders.lua` into `saved`
+
+      hl.layer_rule({
+          name = "unfold-glass",
+          match = { namespace = "^unfold-(bar|levels)$" },
+          blur = saved.glass == true,
+          ignore_alpha = 0.1,
+      })
+
 ## Clipboard
 
 Needs `cliphist` and `wl-clipboard`. Type `!c` in the launcher and press Enter, or give it a key:
@@ -307,6 +327,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 ## Files
 
 - `Theme.qml`: colours, sizes and timings
+- `Prefs.qml`: what you've chosen in the settings
 - `Hues.qml`: picks colours from the wallpaper
 - `Borders.qml`: tells Hyprland the colours for window borders, kitty the ones for its cursor, and fills in the Discord theme
 - `Section.qml`: a tile plus the things that unfold from it

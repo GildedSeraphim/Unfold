@@ -15,22 +15,29 @@ PanelWindow {
     // The window is taller than the bar so there's room to unfold into.
     // Only the bar's height is reserved, and the mask lets clicks through the rest.
     implicitHeight: Theme.tile + Theme.gap + 640
-    exclusiveZone: Theme.tile + Theme.gap
+    // Windows get the space when it tucks away. A strip needs a gap below it as well.
+    exclusiveZone: Prefs.tucks ? 0 : Theme.tile + Theme.gap * (Prefs.strip ? 2 : 1)
+    WlrLayershell.namespace: "unfold-bar"
     color: "transparent"
 
     // Only takes the keyboard for the launcher, or while a Wi-Fi password is being typed
     WlrLayershell.keyboardFocus: menu.open || wifi.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region {
+        // The strip, or just the edge of the screen to bring the bar back
+        Region {
+            width: Prefs.tucks || Prefs.strip ? root.width : 0
+            height: root.out ? Theme.tile + Theme.gap * 2 : 3
+        }
         Region {
             x: workspaces.x
             y: workspaces.y
-            width: workspaces.width
+            width: hover.tucked ? 0 : workspaces.width
             height: workspaces.height
         }
         Region {
             readonly property Section open: workspaces.unfolded
-            x: workspaces.x + (open?.x ?? 0)
+            x: workspaces.x + (open?.x ?? 0) + (open?.reachLeft ?? 0)
             y: workspaces.y + Theme.tile
             width: open?.spanWidth ?? 0
             height: open ? open.spanHeight - Theme.tile : 0
@@ -56,6 +63,56 @@ PanelWindow {
 
     HoverGate {
         id: hover
+        tucks: Prefs.tucks
+        tucked: Prefs.tucks && !root.out
+    }
+
+    // Tucked away, it comes back when the mouse touches the top of the screen. It also looks in
+    // when you change workspace, or something pops up from the bell.
+    property bool out: true
+    readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || bell.popHeight > 0 || glance.running
+    onNeededChanged: {
+        if (needed) {
+            tucking.stop();
+            out = true;
+        } else {
+            tucking.restart();
+        }
+    }
+    Timer {
+        id: tucking
+        interval: 600
+        running: true
+        onTriggered: if (!root.needed) root.out = false
+    }
+    Timer {
+        id: glance
+        interval: 1300
+    }
+    Connections {
+        target: workspaces
+        function onActiveChanged(): void {
+            if (Prefs.tucks)
+                glance.restart();
+        }
+    }
+    Item {
+        width: root.width
+        height: root.out ? Theme.tile + Theme.gap * 2 : 3
+        HoverHandler {
+            id: edge
+            enabled: Prefs.tucks
+        }
+    }
+
+    // One long bar, for if you don't like gaps
+    Rectangle {
+        property real shown: Prefs.strip && !hover.tucked && !Locker.away ? 1 : 0
+        Behavior on shown { NumberAnimation { duration: 240 * Theme.pace; easing.type: Easing.OutCubic } }
+        width: root.width
+        height: (Theme.tile + Theme.gap * 2) * shown
+        visible: shown > 0
+        color: Theme.smoke
     }
 
     // Clicking anywhere else puts the launcher away.
@@ -83,6 +140,13 @@ PanelWindow {
         }
     }
 
+    // Everything on the right sits against its neighbour, so hiding one closes the gap
+    readonly property int edgeRight: width - Theme.gap
+    function before(tile: Item, shown: bool): int {
+        return shown ? tile.width + Theme.gap : 0;
+    }
+    readonly property bool swapped: Prefs.middle === "workspaces"
+
     LauncherTile {
         id: menu
         gate: hover
@@ -94,23 +158,30 @@ PanelWindow {
         id: workspaces
         gate: hover
         screen: root.screen
-        x: 56
+        x: root.swapped ? Math.round((root.width - width) / 2) : 56
         y: Theme.gap
+        Behavior on x {
+            enabled: Prefs.moving
+            NumberAnimation { duration: 320 * Theme.pace; easing.type: Easing.OutCubic }
+        }
     }
 
     // Hides on screens too narrow to fit it beside the workspaces
     WeatherTile {
         id: weather
         gate: hover
-        visible: x > workspaces.x + workspaces.width
-        x: clock.x - width - Theme.gap
+        wanted: Prefs.shows("weather")
+        visible: there && (root.swapped ? x + width + Theme.gap <= workspaces.x : x > workspaces.x + workspaces.width)
+        x: root.swapped ? 56 + clock.width + Theme.gap : clockX - width - Theme.gap
         y: Theme.gap
+        // Where the clock's going, not where it's got to
+        readonly property int clockX: Math.round((root.width - clock.width) / 2)
     }
 
     Clock {
         id: clock
         gate: hover
-        x: Math.round((root.width - width) / 2)
+        x: root.swapped ? 56 : Math.round((root.width - width) / 2)
         y: Theme.gap
     }
 
@@ -118,22 +189,25 @@ PanelWindow {
     VitalsTile {
         id: vitals
         gate: hover
-        visible: x + width + Theme.gap <= (media.visible ? media.x : volume.x)
-        x: clock.x + clock.width + Theme.gap
+        wanted: Prefs.shows("vitals")
+        visible: there && x + width + Theme.gap <= (root.swapped ? workspaces.x : media.visible ? media.x : volume.x)
+        x: root.swapped ? 56 + clock.width + Theme.gap + root.before(weather, weather.wanted) : weather.clockX + clock.width + Theme.gap
         y: Theme.gap
     }
 
-    // Hides on screens too narrow to fit it beside the clock
+    // Hides on screens too narrow to fit it beside whatever's in the middle
     MediaTile {
         id: media
         gate: hover
-        visible: Media.player !== null && x > clock.x + clock.width
+        limit: root.edgeRight
+        wanted: Prefs.shows("media")
+        visible: there && Media.player !== null && x > (root.swapped ? workspaces.x + workspaces.width : clock.x + clock.width)
         // Makes room for the recording tile
         property real aside: recorder.shown ? recorder.width + Theme.gap : 0
         Behavior on aside {
             NumberAnimation { duration: 260 * Theme.pace; easing.type: Easing.OutCubic }
         }
-        x: root.width - 544 - aside
+        x: volume.at - width - Theme.gap - aside
         y: Theme.gap
     }
 
@@ -145,36 +219,45 @@ PanelWindow {
 
     Volume {
         id: volume
+        readonly property int at: wifi.at - Theme.gap - width
         gate: hover
-        x: root.width - 352
+        limit: root.edgeRight
+        x: at
         y: Theme.gap
     }
 
     WifiTile {
         id: wifi
+        readonly property int at: bell.at - root.before(bluetooth, bluetooth.wanted) - Theme.gap - width
         gate: hover
-        x: root.width - 304
+        limit: root.edgeRight
+        x: at
         y: Theme.gap
     }
 
     BluetoothTile {
         id: bluetooth
         gate: hover
-        x: root.width - 256
+        limit: root.edgeRight
+        wanted: Prefs.shows("bluetooth")
+        x: bell.at - Theme.gap - width
         y: Theme.gap
     }
 
     BellTile {
         id: bell
+        readonly property int at: power.x - root.before(battery, battery.wanted) - Theme.gap - width
         gate: hover
-        x: root.width - 208
+        limit: root.edgeRight
+        x: at
         y: Theme.gap
     }
 
     BatteryTile {
         id: battery
         gate: hover
-        x: root.width - 160
+        wanted: Prefs.shows("battery")
+        x: power.x - Theme.gap - width
         y: Theme.gap
     }
 

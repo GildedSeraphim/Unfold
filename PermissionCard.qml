@@ -334,6 +334,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Label {
+                    color: Theme.white
                     width: parent.width
                     text: root.title
                     font.pixelSize: 22
@@ -343,6 +344,7 @@ Item {
                     elide: Text.ElideRight
                 }
                 Label {
+                    color: Theme.white
                     width: parent.width
                     visible: text !== ""
                     text: root.detail
@@ -365,6 +367,7 @@ Item {
                 border.color: root.failed ? Theme.red : Theme.violet
             }
             Label {
+                color: Theme.white
                 x: 14
                 width: parent.width - 28
                 anchors.verticalCenter: parent.verticalCenter
@@ -429,11 +432,13 @@ Item {
             pressable: true
             onPressed: root.nextPerson()
             Icon {
+                color: Theme.white
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 glyph: ({ fill: "M6 2h8v8H6zM2 12h16v6H2z", line: "" })
             }
             Label {
+                color: Theme.white
                 // Keeps the last name while it folds away
                 property string name: ""
                 readonly property string now: root.request?.selectedIdentity?.string ?? ""
@@ -451,11 +456,13 @@ Item {
             pressable: true
             onPressed: root.cancel()
             Icon {
+                color: Theme.white
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 name: "clear"
             }
             Label {
+                color: Theme.white
                 x: 44
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Cancel"

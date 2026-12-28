@@ -18,7 +18,7 @@ Block {
 
     Rectangle {
         anchors.fill: parent
-        color: press.containsMouse ? "#3A2F56" : Theme.smoke
+        color: press.containsMouse ? Theme.lift : Theme.smoke
         Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
     }
     Image {

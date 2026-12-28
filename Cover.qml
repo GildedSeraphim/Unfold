@@ -35,7 +35,7 @@ Item {
             Rectangle { width: 68; height: 68; x: 68; color: Theme.blue }
             Rectangle { width: 68; height: 68; y: 68; color: Theme.yellow }
             Rectangle { width: 68; height: 68; x: 34; y: 34; color: Theme.violet }
-            Rectangle { width: 20; height: 20; x: 58; y: 58; color: Theme.paper }
+            Rectangle { width: 20; height: 20; x: 58; y: 58; color: Theme.white }
         }
     }
 

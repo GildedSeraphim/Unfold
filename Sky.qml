@@ -81,7 +81,7 @@ Item {
             Repeater {
                 model: root.scatter(7 + stars.index * 5, Math.max(2, Math.round(root.across / 7)))
                 Pixel {
-                    color: Theme.paper
+                    color: Theme.white
                     opacity: 0.8
                     visible: modelData[1] < root.down * 0.65
                 }
@@ -203,7 +203,7 @@ Item {
             z: 2
             width: (12 + index % 3 * 5) * root.px
             height: root.px * 2
-            color: Theme.paper
+            color: Theme.white
             opacity: 0.45
             Timer {
                 running: root.playing && root.visible

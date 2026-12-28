@@ -36,7 +36,7 @@ Singleton {
         return ({ night: "moon", partly: "cloud" })[kind] ?? kind;
     }
     function hue(kind: string): color {
-        return ({ sun: Theme.yellow, rain: Theme.blue, snow: Theme.paper, storm: Theme.orange })[kind] ?? Theme.violet;
+        return ({ sun: Theme.yellow, rain: Theme.blue, snow: Theme.light ? "#B9CDEE" : Theme.white, storm: Theme.orange })[kind] ?? Theme.violet;
     }
     // Cold to hot
     function heat(degrees: real): color {

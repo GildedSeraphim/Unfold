@@ -44,6 +44,7 @@ Section {
 
     key: "wifi"
     width: Theme.tile
+    spill: "mirror"
     steps: rows + 1
     spanWidth: 296
     spanHeight: Theme.tile + rows * 48

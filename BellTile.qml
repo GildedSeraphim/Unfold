@@ -108,7 +108,7 @@ Section {
     key: "bell"
     width: Theme.tile
     steps: 5
-    spanLeft: -352
+    spanLeft: -352 + push
     spanWidth: 552
     spanHeight: reach
 
@@ -126,7 +126,12 @@ Section {
     readonly property int depth: Math.max(144 + 88, listDepth, open && count === 0 ? listTop + Theme.tile : 0, open ? listTop - Theme.gap : 0)
     property int reach: 232
     onDepthChanged: reach = open ? Math.max(reach, depth) : depth
+    // The two squares go on the right, over the battery. With that hidden there's no room,
+    // so they go on the left and the list moves over.
+    property int push: 0
     onOpenChanged: {
+        if (open)
+            push = limit > 0 && x + 200 > limit ? -160 : 0;
         first = 0;
         if (!open) {
             reach = depth;
@@ -140,7 +145,12 @@ Section {
     Timer {
         id: forgetting
         interval: 260 * Theme.pace
-        onTriggered: if (!root.open) root.ask(null)
+        onTriggered: {
+            if (root.open)
+                return;
+            root.ask(null);
+            root.push = 0;
+        }
     }
 
     // Popups step aside while another section is open
@@ -229,7 +239,7 @@ Section {
         hinge: "right"
         step: 1
         held: root.count > 0
-        x: -256
+        x: -256 + root.push
         y: root.listTop
         width: 248
         pressable: false
@@ -248,7 +258,7 @@ Section {
             section: root
             item: modelData
             step: 1 + Math.min(4, index)
-            x: -48 * (index % 7 + 1)
+            x: -48 * (index % 7 + 1) + root.push
             y: 48 + 48 * Math.floor(index / 7)
             selected: root.asked === modelData
             onAsked: root.ask(root.asked === modelData ? null : modelData)
@@ -309,13 +319,13 @@ Section {
         signal pressed
 
         section: root
-        x: -256
+        x: -256 + root.push
         width: 248
         height: Theme.tile
 
         Rectangle {
             anchors.fill: parent
-            color: over.containsMouse && row.usable ? Qt.lighter(row.strong ? row.fill : "#2B2145", 1.2) : row.fill
+            color: over.containsMouse && row.usable ? (row.strong ? Qt.lighter(row.fill, 1.2) : Theme.lift) : row.fill
             Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
         }
         Label {
@@ -358,7 +368,7 @@ Section {
             section: root
             notice: modelData
             step: 1 + Math.min(index, 4)
-            x: -352
+            x: -352 + root.push
             y: root.places[index] ?? root.listTop
             // Older ones wait their turn below the fold, and ones scrolled past fold away
             held: leaving || root.aside || root.open && index < root.first || y + height > root.room
@@ -373,7 +383,7 @@ Section {
         signal pressed
 
         section: root
-        x: 48
+        x: root.push < 0 ? -152 : 48
         width: 152
         height: 88
 

@@ -19,6 +19,26 @@ Item {
     property int spanWidth: width
     property int spanHeight: height
 
+    // Where the screen ends, and what the blocks do if they'd go past it: "mirror" opens the other
+    // way, "shift" budges over. Only happens when tiles to the right have been hidden.
+    property int limit: 0
+    property string spill: "none"
+    readonly property int excess: limit > 0 ? Math.max(0, x + spanLeft + spanWidth - limit) : 0
+    readonly property bool mirrored: spill === "mirror" && excess > 0
+    readonly property int slide: spill === "shift" ? -excess : 0
+    readonly property int reachLeft: mirrored ? width - spanLeft - spanWidth : spanLeft + slide
+
+    // Whether you want this tile at all
+    property bool wanted: true
+    readonly property bool there: wanted || folded < 1
+    visible: there
+    Behavior on x {
+        enabled: Prefs.moving
+        NumberAnimation { duration: 320 * Theme.pace; easing.type: Easing.OutCubic }
+    }
+    // Leaves out its own background
+    property bool bare: false
+
     // The space blocks take up when they've popped out on their own
     property int popWidth: 0
     property int popHeight: 0
@@ -33,19 +53,32 @@ Item {
     height: Theme.tile
     z: open ? 2 : 1
 
-    // Folds up while the screen's locked, and back down in a wave from the left
+    // Folds up while the screen's locked, the bar's tucked away, or you've hidden it,
+    // and back down in a wave from the left
     property real folded: 0
-    readonly property bool away: Locker.away
+    readonly property bool away: Locker.away || gate.tucked || !wanted
     onAwayChanged: {
         returning.stop();
-        if (away)
+        leaving.stop();
+        if (!away)
+            returning.start();
+        else if (Locker.away)
             folded = 1;
         else
-            returning.start();
+            leaving.start();
+    }
+    Component.onCompleted: if (away) folded = 1
+    NumberAnimation {
+        id: leaving
+        target: root
+        property: "folded"
+        to: 1
+        duration: 150 * Theme.pace
+        easing.type: Easing.InQuad
     }
     SequentialAnimation {
         id: returning
-        PauseAnimation { duration: 60 * Theme.pace + root.mapToItem(null, 0, 0).x / 5 * Theme.pace }
+        PauseAnimation { duration: 60 * Theme.pace + root.mapToItem(null, 0, 0).x / (root.gate.tucks ? 14 : 5) * Theme.pace }
         NumberAnimation {
             target: root
             property: "folded"
@@ -69,7 +102,7 @@ Item {
     Item {
         id: drop
 
-        x: root.spanLeft
+        x: root.reachLeft
         y: root.height
         width: root.open ? root.spanWidth : 0
         height: root.open ? root.spanHeight - root.height : 0
@@ -92,7 +125,8 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.smoke
+            // The strip behind does the same job
+            color: root.bare || Prefs.strip ? "transparent" : Theme.smoke
         }
 
         Item {

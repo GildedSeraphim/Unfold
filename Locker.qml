@@ -10,6 +10,8 @@ Singleton {
 
     // True while the bar should be folded away
     property bool away: false
+    // Always dark while it is
+    onAwayChanged: Theme.locked = away
 
     signal asked(practice: bool)
     signal released

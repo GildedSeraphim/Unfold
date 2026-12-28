@@ -21,6 +21,7 @@ Section {
 
     key: "volume"
     width: Theme.tile
+    spill: "mirror"
     steps: appList.count + outputList.count + 1
     spanLeft: mixerX
     spanWidth: outputsX - mixerX + (outputList.count > 0 ? 88 : -Theme.gap)

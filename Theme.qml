@@ -14,7 +14,19 @@ Singleton {
     readonly property int stroke: 3
 
     readonly property color ink: "#120C20"
-    readonly property color paper: "#FFFFFF"
+    // Always white, for places that are always dark
+    readonly property color white: "#FFFFFF"
+    // What tiles are made of: smoke, glass, black or white. Set by Prefs.qml, like the speed below,
+    // and Locker.qml says when it's locked. Nothing in here can go and ask them, or they'd each
+    // be waiting on the other to start.
+    property string tiles: "smoke"
+    property bool locked: false
+    property real speed: 1
+    // Everything turns light if you pick white tiles, except the lock screen
+    readonly property bool light: tiles === "white" && !locked
+    // What's written on the tiles, and what's written on something filled with that
+    property color paper: light ? ink : white
+    property color reverse: light ? white : ink
     // Your six colours. The launcher's wallpaper switcher can use the wallpaper's instead.
     readonly property var yours: ({
             pink: "#FF6B97",
@@ -35,9 +47,10 @@ Singleton {
     // Only for warnings, so it never changes
     readonly property color red: "#FF5A5A"
 
-    // How see-through the dark parts are
-    readonly property color smoke: Qt.alpha(ink, 0.8)
-    readonly property color idle: Qt.alpha(paper, 0.34)
+    property color smoke: light ? white : locked ? Qt.alpha(ink, 0.8) : ({ glass: Qt.alpha(ink, 0.52), black: "#000000" })[tiles] ?? Qt.alpha(ink, 0.8)
+    property color idle: light ? Qt.alpha(ink, 0.28) : Qt.alpha(white, 0.34)
+    // A tile with the mouse over it
+    readonly property color lift: light ? "#E3DDEF" : "#3A2F56"
     readonly property real tint: 0.45
 
     // Pick one: chivo, barlow, archivo, schibsted, saira, chakra
@@ -57,7 +70,7 @@ Singleton {
     readonly property string font: fontReady ? regular.name : "sans-serif"
 
     // UNFOLD_SLOW=1 plays everything at a fifth of the speed
-    readonly property real pace: Quickshell.env("UNFOLD_SLOW") ? 5 : 1
+    readonly property real pace: Quickshell.env("UNFOLD_SLOW") ? 5 : speed
 
     // Receive notifications. UNFOLD_NOTIFY=0 leaves them to another shell.
     readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") !== "0"
@@ -114,6 +127,11 @@ Singleton {
     // They fade from one set to the next, but not while starting up
     property bool fading: false
     component Fade: ColorAnimation { duration: 500 * root.pace; easing.type: Easing.InOutQuad }
+    component Shade: ColorAnimation { duration: 220 * root.pace }
+    Behavior on paper { enabled: root.fading; Shade {} }
+    Behavior on reverse { enabled: root.fading; Shade {} }
+    Behavior on smoke { enabled: root.fading; Shade {} }
+    Behavior on idle { enabled: root.fading; Shade {} }
     Behavior on pink { enabled: root.fading; Fade {} }
     Behavior on orange { enabled: root.fading; Fade {} }
     Behavior on yellow { enabled: root.fading; Fade {} }

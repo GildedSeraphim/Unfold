@@ -10,7 +10,7 @@ Singleton {
 
     // qs -p ~/Github/unfold ipc call launcher toggle
     signal toggled
-    // What to go straight to once it's open: "clips", or nothing
+    // What to go straight to once it's open: "clips", "settings", or nothing
     property string wants: ""
     IpcHandler {
         target: "launcher"
@@ -20,6 +20,10 @@ Singleton {
         }
         function clipboard(): void {
             root.wants = "clips";
+            root.toggled();
+        }
+        function settings(): void {
+            root.wants = "settings";
             root.toggled();
         }
     }
@@ -61,6 +65,7 @@ Singleton {
         ["Screenshot", "camera", "violet", "capture picture grab", () => Capture.startSoon(false)],
         ["Record screen", "film", "pink", "capture video recording stop", () => Capture.recording ? Capture.stop() : Capture.startSoon(true)],
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
+        ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
         ["Lock", "lock", "orange", "screen", () => Locker.lock()],
         ["Sleep", "moon", "violet", "suspend", () => Locker.sleep()],
         ["Restart", "restart", "orange", "reboot", ["systemctl", "reboot"], true],

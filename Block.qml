@@ -65,16 +65,24 @@ Item {
         }
     }
 
-    transform: Rotation {
-        origin.x: root.hinge === "right" ? root.width : root.hinge === "left" ? 0 : root.width / 2
-        origin.y: root.hinge === "bottom" ? root.height : root.hinge === "top" ? 0 : root.height / 2
-        axis {
-            x: root.vertical ? 1 : 0
-            y: root.vertical ? 0 : 1
-            z: 0
+    // Swaps sides when its section opens the other way
+    readonly property string side: !section.mirrored ? hinge : ({ left: "right", right: "left" })[hinge] ?? hinge
+
+    transform: [
+        Rotation {
+            origin.x: root.side === "right" ? root.width : root.side === "left" ? 0 : root.width / 2
+            origin.y: root.side === "bottom" ? root.height : root.side === "top" ? 0 : root.height / 2
+            axis {
+                x: root.vertical ? 1 : 0
+                y: root.vertical ? 0 : 1
+                z: 0
+            }
+            angle: root.stretches ? 0 : (1 - root.fold) * (root.side === "top" || root.side === "right" ? -90 : 90)
+        },
+        Translate {
+            x: root.section.mirrored ? root.section.width - root.width - 2 * root.x : root.section.slide
         }
-        angle: root.stretches ? 0 : (1 - root.fold) * (root.hinge === "top" || root.hinge === "right" ? -90 : 90)
-    }
+    ]
 
     ParallelAnimation {
         id: opening

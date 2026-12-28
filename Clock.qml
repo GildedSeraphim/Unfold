@@ -94,7 +94,7 @@ Section {
         Label {
             anchors.centerIn: parent
             text: Qt.formatDateTime(root.now, "ddd d  HH:mm")
-            color: root.open ? Theme.ink : Theme.paper
+            color: root.open ? Theme.reverse : Theme.paper
         }
     ]
 
@@ -123,7 +123,7 @@ Section {
             x: 14
             y: -4
             text: root.now.getDate()
-            color: Theme.ink
+            color: Theme.reverse
             font.pixelSize: 108
             font.letterSpacing: -4
             weight: 700
@@ -133,7 +133,7 @@ Section {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
             text: Qt.formatDate(root.now, "MMMM")
-            color: Theme.ink
+            color: Theme.reverse
         }
     }
 
@@ -249,7 +249,7 @@ Section {
             Label {
                 anchors.centerIn: parent
                 text: heading.modelData
-                color: Theme.yellow
+                color: Theme.light ? Theme.paper : Theme.yellow
             }
         }
     }

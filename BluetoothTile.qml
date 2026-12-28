@@ -59,6 +59,7 @@ Section {
 
     key: "bluetooth"
     width: Theme.tile
+    spill: "mirror"
     steps: rows + 1
     spanWidth: 248
     spanHeight: reach

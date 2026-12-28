@@ -15,7 +15,10 @@ Item {
     // Which one is unfolded, so the bar knows where clicks should land
     property Section unfolded: null
 
-    width: Desktop.count * (Theme.tile + Theme.gap) - Theme.gap
+    // Dots are closer together, apart from the long one
+    readonly property int pitch: (Prefs.dots ? 14 : Theme.tile) + Theme.gap
+    readonly property int long: Prefs.dots && active >= 1 && active <= Desktop.count ? 24 : 0
+    width: Desktop.count * pitch - Theme.gap + long
     height: Theme.tile
     z: unfolded ? 2 : 1
 
@@ -46,7 +49,15 @@ Item {
             gate: root.gate
             key: "workspace" + number
             number: index + 1
-            x: index * (Theme.tile + Theme.gap)
+            x: index * root.pitch + (number > root.active ? root.long : 0)
+            Behavior on x {
+                enabled: Prefs.dots || Prefs.moving
+                NumberAnimation {
+                    duration: 300 * Theme.pace
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.swingCurve
+                }
+            }
 
             onScrolled: steps => roller.roll(steps)
             onOpenChanged: {

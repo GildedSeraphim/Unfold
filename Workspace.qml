@@ -103,7 +103,16 @@ Section {
         }
     }
 
-    width: Theme.tile
+    // As dots, they're small and the one you're on is long
+    bare: Prefs.dots
+    width: Prefs.dots ? (active ? 38 : 14) : Theme.tile
+    Behavior on width {
+        NumberAnimation {
+            duration: 300 * Theme.pace
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.swingCurve
+        }
+    }
     steps: 4
     spanWidth: empty ? 136 : mapWidth
     spanHeight: Theme.tile + Theme.gap + (empty ? 88 : mapHeight)
@@ -136,7 +145,7 @@ Section {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.empty ? 0 : -3
-            text: root.number
+            text: Prefs.numbers === "kanji" ? "一二三四五六七八九十".charAt(root.number - 1) : root.number
             color: words.color
         }
         Row {
@@ -157,14 +166,30 @@ Section {
 
     face: [
         Rectangle {
+            readonly property bool hollow: root.empty && !root.active && !root.urgent
+            visible: Prefs.dots
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: root.open ? 24 : 14
+            color: hollow ? "transparent" : root.hue
+            border.width: hollow ? Theme.stroke : 0
+            border.color: Theme.idle
+            Behavior on height { NumberAnimation { duration: 140 * Theme.pace; easing.type: Easing.OutQuad } }
+        },
+        Rectangle {
+            visible: !Prefs.dots
             anchors.fill: parent
             color: "transparent"
             border.width: Theme.stroke
             border.color: root.empty && !root.urgent ? Theme.idle : root.hue
         },
-        Face { color: Theme.paper },
+        Face {
+            visible: !Prefs.dots
+            color: Theme.paper
+        },
         // The number is drawn twice so it stays readable while the fill slides past
         Item {
+            visible: !Prefs.dots
             x: root.width * Math.min(root.fillFrom, root.fillTo)
             width: root.width * Math.abs(root.fillTo - root.fillFrom)
             height: root.height
@@ -181,6 +206,7 @@ Section {
         },
         // Hovering floods it from the top, like every other tile
         Item {
+            visible: !Prefs.dots
             width: root.width
             height: root.open || root.urgent ? root.height : 0
             clip: true
