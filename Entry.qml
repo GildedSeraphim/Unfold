@@ -5,7 +5,7 @@ Block {
     id: root
 
     property string icon
-    // 0 to 4 draws signal bars instead of the icon
+    // 0 to 4 draws how strong the Wi-Fi is instead of the icon
     property int bars: -1
     property string label
     property string note
@@ -76,22 +76,13 @@ Block {
         visible: root.bars < 0
         color: root.iconColor.a > 0 ? Theme.ink : root.ink
     }
-    Row {
+    LiveIcon {
         x: 10
+        y: 10
         visible: root.bars >= 0
-        height: 30
-        spacing: 2
-        Repeater {
-            model: 4
-            Rectangle {
-                required property int index
-                width: 3.5
-                height: 5 + index * 4
-                anchors.bottom: parent.bottom
-                color: root.ink
-                opacity: index < root.bars ? 1 : 0.3
-            }
-        }
+        kind: "wifi"
+        level: root.bars / 4
+        color: root.ink
     }
     MouseArea {
         anchors.fill: parent

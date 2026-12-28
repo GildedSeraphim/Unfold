@@ -58,7 +58,9 @@ Section {
 
     face: SwitchFace {
         section: root
-        icon: "wifi"
+        live: "wifi"
+        // All faint means it's on, but not connected to anything
+        level: !Wifi.wifiOn ? 1 : Wifi.connected ? Wifi.bars(Wifi.connected) / 4 : 0
         color: Theme.green
         on: Wifi.wifiOn
     }

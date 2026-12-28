@@ -68,12 +68,28 @@ Singleton {
     }
 
     // Low notes on the left, high on the right, each from 0 to 1.
-    // cava does the listening, and only runs while the bars are on screen.
+    // cava does the listening. It asks for sound in small quick pieces, and everything
+    // that's playing has to change step when it joins or leaves, which you can hear.
+    // So it stays for as long as there's a player, whether the bars are on screen or not.
     readonly property int bars: 22 // the same number as in cava.conf
     // How many things on screen want the bars, and how many sections are open
     property int watchers: 0
     property int opened: 0
-    readonly property bool listening: watchers > 0
+    readonly property bool around: player !== null
+    // Players can vanish for a moment between tracks
+    property bool lingering: false
+    onAroundChanged: {
+        lingering = !around;
+        if (!around)
+            leaving.restart();
+    }
+    Timer {
+        id: leaving
+        interval: 60000
+        onTriggered: root.lingering = false
+    }
+    readonly property bool listening: around || lingering
+    onWatchersChanged: if (watchers === 0) levels = Array(bars).fill(0)
     property var levels: Array(bars).fill(0)
     property bool cavaMissing: false
 
@@ -87,6 +103,9 @@ Singleton {
         }
         stdout: SplitParser {
             onRead: line => {
+                // Nobody's looking, so don't spend anything on it
+                if (root.watchers === 0)
+                    return;
                 const heard = line.split(";");
                 if (heard.length >= root.bars)
                     root.levels = heard.slice(0, root.bars).map(n => Math.min(1, n / 100));

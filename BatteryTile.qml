@@ -31,7 +31,8 @@ Section {
 
     face: MeterFace {
         section: root
-        icon: root.pluggedIn ? "bolt" : "battery"
+        live: "battery"
+        charging: root.charging
         text: root.percent
         value: root.charge
         color: root.accent

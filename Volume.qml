@@ -48,10 +48,34 @@ Section {
             color: root.accent
             Behavior on height { NumberAnimation { duration: 160 * Theme.pace; easing.type: Easing.OutQuad } }
         },
-        Icon {
+        // Drawn twice, light on the empty part and dark on the fill, so it shows up on both
+        LiveIcon {
             anchors.centerIn: parent
-            name: root.muted ? "muted" : "volume"
-            color: fill.height > parent.height / 2 ? Theme.ink : Theme.paper
+            kind: "volume"
+            level: root.level
+            muted: root.muted
+            color: Theme.paper
+        },
+        Item {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: fill.height
+            visible: height > 0
+            clip: true
+            // The same place as the one above, measured from the bottom of the tile
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: Theme.tile
+                height: Theme.tile
+                color: root.accent
+                LiveIcon {
+                    anchors.centerIn: parent
+                    kind: "volume"
+                    level: root.level
+                    muted: root.muted
+                    color: Theme.ink
+                }
+            }
         }
     ]
 

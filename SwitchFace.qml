@@ -7,6 +7,9 @@ Item {
 
     required property Section section
     property string icon
+    // Draws one of the icons that change with a level instead
+    property string live: ""
+    property real level: 1
     property color color: Theme.green
     property bool on: false
     property int pips: 0
@@ -31,7 +34,15 @@ Item {
     Icon {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: root.pips > 0 ? -4 : 0
+        visible: root.live === ""
         name: root.icon
+        color: root.on ? Theme.ink : Theme.paper
+    }
+    LiveIcon {
+        anchors.centerIn: parent
+        visible: root.live !== ""
+        kind: root.live
+        level: root.level
         color: root.on ? Theme.ink : Theme.paper
     }
     // One small square each, up to four

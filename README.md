@@ -27,6 +27,7 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Commands work: lock, sleep, restart, shut down, mute. Restart and shut down need Enter twice
 - Start with `>` to run a shell command, like `> firefox`
 - `>wallpaper` opens the wallpaper switcher
+- App icons are from [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) if it's installed. Change `IconTheme` at the top of `shell.qml` to use another set
 - Your most opened apps get the biggest tiles. Scroll or keep pressing down for the rest
 
 To open it by tapping Super, add this to your Hyprland config. Take out any other launcher on that key first.
@@ -93,6 +94,21 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 - Click an app's letter, or middle click any level: mute
 - Click an output: switch to it
 
+## Window borders
+
+unfold can colour the border of the window you're using to match its workspace. It writes its colours to `~/.local/state/unfold/borders.lua` whenever they change, then asks Hyprland to reload. In a Lua config, this is all you need:
+
+    local colours = dofile(os.getenv("HOME") .. "/.local/state/unfold/borders.lua")
+    for i = 1, 10 do
+        hl.window_rule({
+            name = "unfold-workspace-" .. i,
+            match = { workspace = tostring(i) },
+            border_color = "rgb(" .. colours[(i - 1) % #colours + 1] .. ")",
+        })
+    end
+
+Square corners, a 3px border and 8px gaps match the bar.
+
 ## Volume and brightness keys
 
 - Blocks fold out from the right of the screen when either one changes, whatever changed it, and go away by themselves
@@ -133,6 +149,7 @@ Or from a terminal:
 
 ## Wi-Fi
 
+- The icon shows how strong the signal is. All faint means it's on but not connected
 - Click the tile: on or off. Click a row: connect or disconnect
 - New network: click it, type the password, Enter. Hold the eye to see what you've typed. Escape backs out
 - If the password's wrong it tells you and asks again, even for a network you've joined before
@@ -142,12 +159,14 @@ Or from a terminal:
 ## Bluetooth
 
 - Click the tile: on or off. Click a row: connect or disconnect
+- A square under the icon for each device that's connected
 - "Add a device" looks for anything nearby. Put yours in pairing mode, then pick it
 - Hover a device for a cross. Click it twice to forget the device
 - Devices that make you type or confirm a code may refuse to pair
 
 ## Battery
 
+- The icon drains with the battery, and climbs over and over while it's charging
 - Green means plugged in, red means 15% or less
 - Click a mode to switch power profile (needs power-profiles-daemon)
 
@@ -221,6 +240,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 
 - `Theme.qml`: colours, sizes and timings
 - `Hues.qml`: picks colours from the wallpaper
+- `Borders.qml`: tells Hyprland the colours for window borders
 - `Section.qml`: a tile plus the things that unfold from it
 - `Block.qml`: one square, hinged on one edge
 - `Level.qml`: a draggable meter
@@ -234,6 +254,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
 - `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
 - `Levels.qml`, `Brightness.qml`, `Strip.qml`, `StripWindow.qml`: volume and brightness, the blocks that show them, and the window they're in
+- `Icon.qml`, `LiveIcon.qml`: the icons, and the ones that change with a level
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
 - `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in

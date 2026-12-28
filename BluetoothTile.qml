@@ -81,6 +81,8 @@ Section {
         icon: "bluetooth"
         color: Theme.blue
         on: root.on
+        // A square for each thing that's connected
+        pips: root.paired.filter(d => d.connected).length
     }
 
     Stem {

@@ -100,6 +100,10 @@ Item {
     component Glyph: Icon {
         steady: true
     }
+    component LiveGlyph: LiveIcon {
+        steady: true
+        size: 24
+    }
     component Fill: Rectangle {
         anchors.fill: parent
         color: Theme.smoke
@@ -268,7 +272,17 @@ Item {
                 x: 12
                 y: 12
                 size: 24
-                name: UPower.onBattery ? "battery" : "bolt"
+                visible: !power.there
+                name: "bolt"
+                color: Theme.ink
+            }
+            LiveGlyph {
+                x: 12
+                y: 12
+                visible: power.there
+                kind: "battery"
+                level: power.charge
+                charging: power.device?.state === UPowerDeviceState.Charging
                 color: power.charge > 0.25 ? Theme.ink : Theme.paper
             }
             Word {
@@ -287,7 +301,7 @@ Item {
                 border.width: network.on ? 0 : Theme.stroke
                 border.color: Theme.idle
             }
-            Glyph { x: 12; y: 12; size: 24; name: "wifi"; color: network.on ? Theme.ink : Theme.paper }
+            LiveGlyph { x: 12; y: 12; kind: "wifi"; level: network.on ? Wifi.bars(Wifi.connected) / 4 : 1; color: network.on ? Theme.ink : Theme.paper }
             Word {
                 text: Wifi.connected?.name ?? "Off"
                 color: network.on ? Theme.ink : Theme.paper
@@ -409,11 +423,12 @@ Item {
                 height: parent.height * volume.level
                 color: Theme.blue
             }
-            Glyph {
+            LiveGlyph {
                 x: 12
                 y: 14
-                size: 24
-                name: volume.muted ? "muted" : "volume"
+                kind: "volume"
+                level: volume.level
+                muted: volume.muted
                 color: volume.level > 0.85 ? Theme.ink : Theme.paper
             }
             Word {

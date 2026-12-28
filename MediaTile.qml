@@ -129,7 +129,7 @@ Section {
         }
     }
 
-    // Cava only runs while its bars are on screen, here or inside
+    // Whether the bars are on screen, here or inside
     readonly property bool watching: open || (lively && act === "bars")
     onWatchingChanged: Media.watchers += watching ? 1 : -1
     Component.onDestruction: {

@@ -33,7 +33,7 @@ Item {
             speaker: { fill: "M8 4h4v3H8zM7 10h6v6H7z", line: "M4 2h12v16H4z" },
             previous: { fill: "M13 3v14L4 10z", line: "" },
             next: { fill: "M7 3v14l9-7z", line: "" },
-            wifi: { fill: "M2 13h3v5H2zM7 9h3v9H7zM12 5h3v13h-3zM17 1h2v17h-2z", line: "" },
+            wifi: { fill: "M10 14l3 3-3 3-3-3z", line: "M5 13.500l5-5 5 5M2.500 10l7.500-7 7.500 7" },
             bluetooth: { fill: "", line: "M5 6l10 8-5 4V2l5 4-10 8" },
             battery: { fill: "M4 8h8v4H4zM18 8h2v4h-2z", line: "M2 5.5h15v9H2z" },
             bolt: { fill: "M11 1L3 12h6l-1 7 9-11h-6z", line: "" },
@@ -62,7 +62,8 @@ Item {
             restart: { fill: "M10 0l5 4.5L10 9z", line: "M11 4.5H4v12h12V9" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }
         })
-    readonly property var glyph: glyphs[name] ?? { fill: "", line: "" }
+    // Can be set directly, for a drawing that isn't in the list
+    property var glyph: glyphs[name] ?? { fill: "", line: "" }
 
     implicitWidth: size
     implicitHeight: size

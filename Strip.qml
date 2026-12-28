@@ -157,7 +157,16 @@ Item {
         Sign {}
         Icon {
             anchors.centerIn: parent
-            name: Levels.icon
+            visible: !Levels.sound
+            name: "sun"
+            color: Theme.ink
+        }
+        LiveIcon {
+            anchors.centerIn: parent
+            visible: Levels.sound
+            kind: "volume"
+            level: Levels.lit
+            muted: Levels.off
             color: Levels.off ? Theme.paper : Theme.ink
         }
     }

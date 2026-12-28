@@ -20,7 +20,6 @@ Singleton {
     readonly property real value: sound ? Audio.level(Audio.sink) : Brightness.level
     readonly property real lit: off ? 0 : Math.max(0, Math.min(1, value))
     readonly property string text: off ? "off" : Math.round(value * 100)
-    readonly property string icon: sound ? (off ? "muted" : "volume") : "sun"
     readonly property color color: !sound ? Theme.yellow : value > 1.005 ? Theme.red : Theme.blue
 
     function set(to: real): void {

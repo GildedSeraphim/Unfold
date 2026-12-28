@@ -6,6 +6,9 @@ Item {
 
     required property Section section
     property string icon
+    // Draws one of the icons that change with the value instead
+    property string live: ""
+    property bool charging: false
     property string text
     property real value: 0
     property color color: Theme.blue
@@ -49,7 +52,17 @@ Item {
     Icon {
         x: 10
         y: 10
+        visible: root.live === ""
         name: root.icon
+        color: root.lit || !root.off ? Theme.ink : Theme.paper
+    }
+    LiveIcon {
+        x: 10
+        y: 10
+        visible: root.live !== ""
+        kind: root.live
+        level: root.value
+        charging: root.charging
         color: root.lit || !root.off ? Theme.ink : Theme.paper
     }
     Label {

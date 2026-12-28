@@ -1,8 +1,14 @@
+// App icons. Falls back to the usual ones if Papirus isn't installed.
+//@ pragma IconTheme Papirus
+
 import Quickshell
 import QtQuick
 
 ShellRoot {
-    Component.onCompleted: Hues.wake()
+    Component.onCompleted: {
+        Hues.wake();
+        Borders.wake();
+    }
 
     Lock {}
 
