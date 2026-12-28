@@ -21,4 +21,13 @@ ShellRoot {
             screen: modelData
         }
     }
+
+    Variants {
+        model: Quickshell.screens
+
+        StripWindow {
+            required property var modelData
+            screen: modelData
+        }
+    }
 }

@@ -85,12 +85,20 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 
 ## Volume
 
+- The tile fills up as it gets louder
 - Hover: open
 - Click the tile: mute
 - Scroll on the tile or any level: 5% steps
 - Drag a level: set it
 - Click an app's letter, or middle click any level: mute
 - Click an output: switch to it
+
+## Volume and brightness keys
+
+- Blocks fold out from the right of the screen when either one changes, whatever changed it, and go away by themselves
+- While they're out, drag up and down them or scroll
+- They don't show while the volume section is open, since it says the same thing
+- Brightness needs `brightnessctl`. The keys themselves are set in your Hyprland config
 
 ## Wallpaper
 
@@ -200,6 +208,7 @@ If the lock screen has crashed, that won't work, because Hyprland stays locked o
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
 - `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
+- `Levels.qml`, `Brightness.qml`, `Strip.qml`, `StripWindow.qml`: volume and brightness, the blocks that show them, and the window they're in
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
 - `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in

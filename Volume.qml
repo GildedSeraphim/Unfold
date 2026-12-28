@@ -1,6 +1,8 @@
 import Quickshell
 import QtQuick
 
+// The tile is only an icon, filled to the level. The mixer underneath is wider,
+// and lines up with its right hand edge.
 Section {
     id: root
 
@@ -12,33 +14,54 @@ Section {
 
     readonly property int dropHeight: 336
     readonly property int pitch: Theme.tile + Theme.gap
-    readonly property int outputsX: width + Theme.gap + appList.count * pitch
+    readonly property int meterWidth: 104
+    readonly property int mixerX: width - meterWidth
+    readonly property int outputsX: mixerX + meterWidth + Theme.gap + appList.count * pitch
     readonly property var appColors: [Theme.pink, Theme.green, Theme.orange, Theme.violet]
 
     key: "volume"
-    width: 104
+    width: Theme.tile
     steps: appList.count + outputList.count + 1
-    spanWidth: outputsX + (outputList.count > 0 ? 88 : -Theme.gap)
+    spanLeft: mixerX
+    spanWidth: outputsX - mixerX + (outputList.count > 0 ? 88 : -Theme.gap)
     spanHeight: Theme.tile + dropHeight
+
+    // The strip on the side would only repeat what the mixer says
+    onOpenChanged: Levels.quiet = open
 
     onClicked: Audio.toggleMute(node)
     onScrolled: steps => Audio.setLevel(node, level + steps * 0.05)
 
-    face: MeterFace {
-        section: root
-        icon: root.muted ? "muted" : "volume"
-        text: root.muted ? "off" : Math.round(root.level * 100)
-        value: root.level
-        color: root.accent
-        off: root.muted
-    }
+    face: [
+        Rectangle {
+            anchors.fill: parent
+            visible: root.muted
+            color: "transparent"
+            border.width: Theme.stroke
+            border.color: Theme.idle
+        },
+        Rectangle {
+            id: fill
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: root.open ? parent.height : root.muted ? 0 : Math.round(parent.height * Math.min(1, root.level))
+            color: root.accent
+            Behavior on height { NumberAnimation { duration: 160 * Theme.pace; easing.type: Easing.OutQuad } }
+        },
+        Icon {
+            anchors.centerIn: parent
+            name: root.muted ? "muted" : "volume"
+            color: fill.height > parent.height / 2 ? Theme.ink : Theme.paper
+        }
+    ]
 
     Block {
         id: master
         section: root
         hinge: "stretch"
+        x: root.mixerX
         y: Theme.tile
-        width: root.width
+        width: root.meterWidth
         height: root.dropHeight
 
         Level {

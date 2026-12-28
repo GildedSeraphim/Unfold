@@ -122,14 +122,14 @@ PanelWindow {
         id: media
         gate: hover
         visible: Media.player !== null && x > clock.x + clock.width
-        x: root.width - 608
+        x: root.width - 544
         y: Theme.gap
     }
 
     Volume {
         id: volume
         gate: hover
-        x: root.width - 416
+        x: root.width - 352
         y: Theme.gap
     }
 
