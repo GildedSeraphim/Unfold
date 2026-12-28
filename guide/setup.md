@@ -1,0 +1,154 @@
+# Setup
+
+[Back to the front page](../README.md)
+
+- [Start it with Hyprland](#start-it-with-hyprland)
+- [Keys](#keys)
+- [Optional packages](#optional-packages)
+- [Hyprland extras](#hyprland-extras)
+- [Settings in Theme.qml](#settings-in-themeqml)
+- [Using it beside another shell](#using-it-beside-another-shell)
+- [What goes online](#what-goes-online)
+
+## Start it with Hyprland
+
+In a Lua config:
+
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -p ~/Github/unfold")
+end)
+```
+
+In an older one:
+
+```ini
+exec-once = qs -p ~/Github/unfold
+```
+
+## Keys
+
+To open the launcher by tapping Super, take any other launcher off that key, then add this. In a Lua config:
+
+```lua
+hl.bind("SUPER + code:133", hl.dsp.exec_cmd("qs -p ~/Github/unfold ipc call launcher toggle"), { release = true })
+```
+
+In an older one:
+
+```ini
+bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
+```
+
+Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfold ipc call`:
+
+| Command | What it does |
+|---|---|
+| `launcher toggle` | Open the launcher |
+| `launcher clipboard` | Go straight to what you've copied |
+| `launcher settings` | Go straight to the settings |
+| `clock open timer` | Open the clock. Also takes `calendar`, `focus`, `stopwatch`, `world` and `soon` |
+| `clock timer 10` | Start a 10 minute timer |
+| `clock focus` | Start focusing, or pause it |
+| `clock pause` | Pause or carry on with whatever the clock's showing |
+| `capture picture` | Take a screenshot |
+| `capture video` | Record the screen. Again to stop |
+| `wallpaper next` | Change the wallpaper. Also takes `previous` |
+| `lock lock` | Lock the screen |
+| `lock practice` | Lock it for 30 seconds, to [try it safely](lock-screen.md) |
+
+## Optional packages
+
+unfold works without any of these. Each one switches something on.
+
+| For | Install |
+|---|---|
+| Clipboard history | `cliphist` `wl-clipboard` |
+| Screenshots | `grim` `wl-clipboard` |
+| Screen recording | `gpu-screen-recorder` |
+| Live wallpapers | `ffmpeg` `qt6-multimedia` `qt6-multimedia-ffmpeg` |
+| Brightness | `brightnessctl` |
+| Power modes | `power-profiles-daemon` |
+| Music bars | `cava` |
+| Equalizer | `easyeffects`, 8.2.8 or newer |
+| Fingerprints | `fprintd` |
+| Locking when you're away | `hypridle` |
+| Messages when a timer ends | `libnotify` |
+| The sound when a timer ends | `sound-theme-freedesktop` |
+| App icons | `papirus-icon-theme` |
+| Kanji on the workspaces | `noto-fonts-cjk` |
+
+To use other icons, change `IconTheme` at the top of `shell.qml`.
+
+## Hyprland extras
+
+Square corners, a 3px border and 8px gaps match the bar. For borders in each workspace's colour, see [Matching looks](looks.md#window-borders).
+
+Glass tiles are easier to read with a blur behind them. In a Lua config:
+
+```lua
+local ok, saved = pcall(dofile, os.getenv("HOME") .. "/.local/state/unfold/borders.lua")
+hl.layer_rule({
+    name = "unfold-glass",
+    match = { namespace = "^unfold-(bar|levels)$" },
+    blur = ok and saved.glass == true,
+    ignore_alpha = 0.1,
+})
+```
+
+The screen freezes while you choose what to capture. This stops Hyprland animating that:
+
+```lua
+hl.layer_rule({
+    name = "unfold-capture",
+    match = { namespace = "^unfold-capture$" },
+    no_anim = true,
+})
+```
+
+## Settings in Theme.qml
+
+Most things are in `!settings`. These few are in `Theme.qml`:
+
+| Name | What it does |
+|---|---|
+| `me` | Your name on the lock screen. Empty uses your login name |
+| `place` | A town for the weather, like `"Dublin"`. Empty guesses from your internet address |
+| `wallpapers` | The folder your wallpapers are in |
+| `ticker` | `false` stops tiles changing by themselves |
+| `lyrics` | `false` stops looking lyrics up |
+| `lock` | `false` leaves locking to another shell |
+| `notifications` | `false` leaves notifications to another shell |
+
+Saving any file reloads the bar.
+
+Two things to try from a terminal:
+
+```sh
+# Every animation at a fifth of the speed
+UNFOLD_SLOW=1 qs -p ~/Github/unfold
+
+# Another font: barlow, chivo, archivo, schibsted, saira or chakra
+UNFOLD_FONT=saira qs -p ~/Github/unfold
+```
+
+## Using it beside another shell
+
+Only one shell can receive notifications at a time. If another one's running, unfold waits for it to quit. To leave them to the other one:
+
+```sh
+UNFOLD_NOTIFY=0 qs -p ~/Github/unfold
+```
+
+The password prompt is the same. It needs Quickshell built with Polkit support, and nothing else doing that job, like `polkit-gnome` or `hyprpolkitagent`.
+
+## What goes online
+
+| Where | What it's sent | To stop it |
+|---|---|---|
+| [ipinfo.io](https://ipinfo.io) | Your internet address, to find your town | Set `place` |
+| [open-meteo.com](https://open-meteo.com) | Your rough location, for the forecast | |
+| [lrclib.net](https://lrclib.net) | The name, artist, album and length of what's playing | Set `lyrics` to `false` |
+| [date.nager.at](https://date.nager.at) | Your country and the year, for holidays | |
+
+What you copy is saved on your laptop, unencrypted, in `~/.cache/cliphist`. Passwords are left out if your password manager marks them, like KeePassXC does.
