@@ -2,7 +2,7 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: launcher, workspaces, weather, clock, performance, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
+So far: launcher, workspaces, weather, clock, performance, media, volume, Wi-Fi, Bluetooth, notifications, battery, power, and the prompt for your password.
 
 ## Try it
 
@@ -236,6 +236,13 @@ To rehearse, save your work, lock the screen, then run `~/Github/unfold/rescue c
 
 If all else fails, `loginctl terminate-user $USER` always gets you out, but closes everything you had open.
 
+## Password prompt
+
+- Pops up when an app needs your password to change something on the system. Try it with `pkexec true`, which does nothing
+- Starts with your account. If others can approve it too, click the name to switch
+- Enter sends it, Escape cancels
+- Needs Quickshell built with Polkit support, and no other password prompt running (like `polkit-gnome` or `hyprpolkitagent`)
+
 ## Files
 
 - `Theme.qml`: colours, sizes and timings
@@ -257,6 +264,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `Icon.qml`, `LiveIcon.qml`: the icons, and the ones that change with a level
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
+- `Permission.qml`, `PermissionCard.qml`: asks for your password for other apps, and what that looks like
 - `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in
 - `Vitals.qml`, `VitalsTile.qml`, `AppMap.qml`, `Tank.qml`: performance readings, their section, the map of apps, and a meter
 - `Flip.qml`: text that folds over when it changes

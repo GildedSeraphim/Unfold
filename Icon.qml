@@ -51,6 +51,7 @@ Item {
             skip: { fill: "M14 3h3v14h-3zM3 3v14l10-7z", line: "" },
             bell: { fill: "M4 3h12v9h2v3H2v-3h2zM8 16.5h4v2H8z", line: "" },
             clear: { fill: "", line: "M4 4l12 12M16 4L4 16" },
+            drive: { fill: "M12 11h3v2h-3z", line: "M2 5h16v10H2zM5 8h5" },
             finger: { fill: "", line: "M3 13V3h14v14M6.5 18V6.5h7V18M10 10v9M3 16v3" },
             eye: { fill: "M8 8h4v4H8z", line: "M1 10l4-5h10l4 5-4 5H5z" },
             plus: { fill: "M8.5 3h3v5.5H17v3h-5.5V17h-3v-5.5H3v-3h5.5z", line: "" },

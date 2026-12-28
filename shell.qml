@@ -11,6 +11,7 @@ ShellRoot {
     }
 
     Lock {}
+    Permission {}
 
     // Left alone if there are no pictures, so another shell's wallpaper can show
     Variants {
