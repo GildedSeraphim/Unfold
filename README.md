@@ -7,7 +7,7 @@ Everything opens out of the tile it belongs to.
 
 [Website](https://itsxyzzy.github.io/Unfold/) &nbsp;&nbsp; [Install](#install) &nbsp;&nbsp; [Guide](#guide)
 
-<img src="guide/images/tour.webp" alt="The weather, clock, timer, music, launcher and notifications opening one after another" width="100%">
+<img src="guide/images/tour.webp" alt="The launcher, a timer crumbling off the bar, the wallpaper and its colours changing, and the bar settings" width="100%">
 
 </div>
 
