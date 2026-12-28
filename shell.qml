@@ -9,10 +9,12 @@ ShellRoot {
         Hues.wake();
         Borders.wake();
         Clips.wake();
+        Capture.wake();
     }
 
     Lock {}
     Permission {}
+    CaptureWindow {}
 
     // Left alone if there are no pictures, so another shell's wallpaper can show
     Variants {

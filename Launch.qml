@@ -58,6 +58,8 @@ Singleton {
     // "!" lists these on their own, in this order
     readonly property var commands: [
         ["Clipboard", "clips", "yellow", "copy paste history", "clips"],
+        ["Screenshot", "camera", "violet", "capture picture grab", () => Capture.startSoon(false)],
+        ["Record screen", "film", "pink", "capture video recording stop", () => Capture.recording ? Capture.stop() : Capture.startSoon(true)],
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Lock", "lock", "orange", "screen", () => Locker.lock()],
         ["Sleep", "moon", "violet", "suspend", () => Locker.sleep()],

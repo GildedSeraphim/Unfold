@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Services.SystemTray
 import QtQuick
 
 Section {
@@ -8,11 +9,48 @@ Section {
     readonly property int room: 528
     readonly property int count: Notices.list.length
 
+    // Apps in the background sit in a row at the top, seven across, with the menu of one of them below.
+    // Popups on their own ignore all this and start right under the bar.
+    readonly property var apps: [...SystemTray.items.values]
+    readonly property int appRows: Math.ceil(apps.length / 7)
+    property var asked: null
+    // Into menus inside menus
+    property var trail: []
+    readonly property var choices: asked ? [...(opener.children?.values ?? [])].filter(one => !one.isSeparator && one.text !== "") : []
+    readonly property int menuRoom: 8
+    readonly property int menuRows: Math.min(menuRoom, choices.length)
+    property int menuFirst: 0
+    onChoicesChanged: menuFirst = Math.max(0, Math.min(menuFirst, choices.length - menuRoom))
+    readonly property int menuTop: 48 + appRows * 48
+    readonly property int listTop: open ? menuTop + (asked ? 48 + menuRows * 48 : 0) : 48
+    onAppsChanged: if (asked && !apps.includes(asked)) ask(null)
+
+    function ask(app: var): void {
+        trail = [];
+        menuFirst = 0;
+        asked = app;
+    }
+    function choose(entry: var): void {
+        if (!entry.enabled)
+            return;
+        if (entry.hasChildren) {
+            menuFirst = 0;
+            trail = [...trail, entry];
+            return;
+        }
+        entry.triggered();
+        gate.shut();
+    }
+    QsMenuOpener {
+        id: opener
+        menu: root.trail[root.trail.length - 1] ?? root.asked?.menu ?? null
+    }
+
     // Scrolling goes a card at a time. This is the one at the top.
     property int first: 0
     // As far as it goes: the last few that fill the space
     readonly property int last: {
-        let y = 48;
+        let y = listTop;
         for (let i = cards.count - 1; i >= 0; i--) {
             y += cards.itemAt(i)?.height ?? 0;
             if (y > room)
@@ -23,7 +61,11 @@ Section {
     }
     onLastChanged: first = Math.min(first, last)
     function scroll(by: int): void {
-        first = Math.max(0, Math.min(last, first + by));
+        // The menu, when there's one that's too long
+        if (asked && choices.length > menuRoom)
+            menuFirst = Math.max(0, Math.min(choices.length - menuRoom, menuFirst + by));
+        else
+            first = Math.max(0, Math.min(last, first + by));
     }
     Roller {
         id: roller
@@ -37,7 +79,7 @@ Section {
     // Each card's place, newest at the top, stopping when the space runs out
     readonly property var places: {
         const spots = [];
-        let y = 48;
+        let y = listTop;
         for (let i = 0; i < cards.count; i++) {
             const card = cards.itemAt(i);
             if (!card)
@@ -81,13 +123,24 @@ Section {
         }
         return deepest;
     }
-    readonly property int depth: Math.max(144 + 88, listDepth)
+    readonly property int depth: Math.max(144 + 88, listDepth, open && count === 0 ? listTop + Theme.tile : 0, open ? listTop - Theme.gap : 0)
     property int reach: 232
     onDepthChanged: reach = open ? Math.max(reach, depth) : depth
     onOpenChanged: {
         first = 0;
-        if (!open)
+        if (!open) {
             reach = depth;
+            // Folds up as it was, then forgets
+            forgetting.restart();
+        } else if (!forgetting.running) {
+            ask(null);
+        }
+    }
+
+    Timer {
+        id: forgetting
+        interval: 260 * Theme.pace
+        onTriggered: if (!root.open) root.ask(null)
     }
 
     // Popups step aside while another section is open
@@ -131,7 +184,7 @@ Section {
         id: stem
         // Stays this long while it folds back up
         property int length: 144
-        readonly property int wanted: root.open ? Math.max(144, root.listDepth - Theme.tile) : root.popDepth > 0 ? root.popDepth - Theme.tile : 0
+        readonly property int wanted: root.open ? Math.max(144, root.listDepth - Theme.tile, root.listTop - Theme.gap - Theme.tile) : root.popDepth > 0 ? root.popDepth - Theme.tile : 0
         onWantedChanged: if (wanted > 0) length = wanted
 
         section: root
@@ -177,11 +230,121 @@ Section {
         step: 1
         held: root.count > 0
         x: -256
-        y: 48
+        y: root.listTop
         width: 248
         pressable: false
+        Behavior on y { enabled: root.open; NumberAnimation { duration: 220 * Theme.pace; easing.type: Easing.OutCubic } }
         icon: "bell"
         label: Notices.on ? "All caught up" : "Going to your other shell"
+    }
+
+    Repeater {
+        model: ScriptModel { values: root.apps }
+
+        TrayTile {
+            required property var modelData
+            required property int index
+
+            section: root
+            item: modelData
+            step: 1 + Math.min(4, index)
+            x: -48 * (index % 7 + 1)
+            y: 48 + 48 * Math.floor(index / 7)
+            selected: root.asked === modelData
+            onAsked: root.ask(root.asked === modelData ? null : modelData)
+            onOpened: {
+                modelData.activate();
+                root.gate.shut();
+            }
+        }
+    }
+
+    // Whose menu it is. Inside another menu, it goes back.
+    Choice {
+        step: 0
+        held: !root.asked
+        y: root.menuTop
+        name: root.trail.length > 0 ? root.trail[root.trail.length - 1].text : root.asked?.title || root.asked?.tooltipTitle || root.asked?.id || ""
+        strong: true
+        icon: root.trail.length > 0 ? "previous" : "clear"
+        fill: Theme.violet
+        onPressed: {
+            if (root.trail.length === 0) {
+                root.ask(null);
+                return;
+            }
+            root.menuFirst = 0;
+            root.trail = root.trail.slice(0, -1);
+        }
+    }
+    Repeater {
+        model: root.menuRoom
+
+        Choice {
+            id: choice
+            required property int index
+            // Keeps its words while it folds away
+            property var kept: null
+            readonly property var entry: root.choices[index + root.menuFirst] ?? null
+            onEntryChanged: if (entry) kept = entry
+
+            step: 1 + index
+            held: !entry
+            y: root.menuTop + 48 * (index + 1)
+            name: kept?.text ?? ""
+            usable: kept?.enabled ?? true
+            icon: kept?.hasChildren ? "next" : kept?.checkState === Qt.Checked ? "square" : index === root.menuRoom - 1 && root.choices.length > root.menuFirst + root.menuRoom ? "down" : ""
+            onPressed: root.choose(entry)
+        }
+    }
+
+    component Choice: Block {
+        id: row
+        property string name
+        property string icon: ""
+        property bool strong: false
+        property bool usable: true
+        property color fill: Theme.smoke
+        readonly property color ink: strong ? Theme.ink : Theme.paper
+        signal pressed
+
+        section: root
+        x: -256
+        width: 248
+        height: Theme.tile
+
+        Rectangle {
+            anchors.fill: parent
+            color: over.containsMouse && row.usable ? Qt.lighter(row.strong ? row.fill : "#2B2145", 1.2) : row.fill
+            Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
+        }
+        Label {
+            x: 14
+            width: parent.width - 28 - (row.icon === "" ? 0 : 24)
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: row.name
+            color: row.ink
+            opacity: row.usable ? 1 : 0.45
+            font.pixelSize: 16
+            weight: row.strong ? 700 : 600
+            elide: Text.ElideRight
+        }
+        Icon {
+            x: parent.width - 28
+            y: 13
+            size: 14
+            visible: row.icon !== ""
+            name: row.icon
+            color: row.ink
+        }
+        MouseArea {
+            id: over
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: row.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: if (row.usable) row.pressed()
+        }
     }
 
     Repeater {
@@ -196,7 +359,7 @@ Section {
             notice: modelData
             step: 1 + Math.min(index, 4)
             x: -352
-            y: root.places[index] ?? 48
+            y: root.places[index] ?? root.listTop
             // Older ones wait their turn below the fold, and ones scrolled past fold away
             held: leaving || root.aside || root.open && index < root.first || y + height > root.room
         }

@@ -46,6 +46,12 @@ PanelWindow {
         Reach { section: menu }
         Reach { section: weather }
         Reach { section: vitals }
+        Region {
+            x: recorder.x
+            y: recorder.y
+            width: recorder.shown ? recorder.width : 0
+            height: recorder.height
+        }
     }
 
     HoverGate {
@@ -122,7 +128,18 @@ PanelWindow {
         id: media
         gate: hover
         visible: Media.player !== null && x > clock.x + clock.width
-        x: root.width - 544
+        // Makes room for the recording tile
+        property real aside: recorder.shown ? recorder.width + Theme.gap : 0
+        Behavior on aside {
+            NumberAnimation { duration: 260 * Theme.pace; easing.type: Easing.OutCubic }
+        }
+        x: root.width - 544 - aside
+        y: Theme.gap
+    }
+
+    RecordTile {
+        id: recorder
+        x: volume.x - width - Theme.gap
         y: Theme.gap
     }
 

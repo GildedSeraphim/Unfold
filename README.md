@@ -50,6 +50,19 @@ Needs `cliphist` and `wl-clipboard`. Type `!c` in the launcher and press Enter, 
 - It remembers the last 300 things, including pictures, until you use "Empty clipboard"
 - Passwords are left out if your password manager marks them, like KeePassXC does. Anything else you copy is saved, unencrypted, in `~/.cache/cliphist`
 
+## Screenshots and recording
+
+Needs `grim`, `wl-clipboard` and `gpu-screen-recorder`. Type `!s` or `!r` in the launcher, or give them keys:
+
+    qs -p ~/Github/unfold ipc call capture picture
+    qs -p ~/Github/unfold ipc call capture video
+
+- Drag a box, or click a window. Space takes the whole screen, Enter takes what's lit up, Tab swaps between a picture and a video, Escape cancels
+- Pictures are copied, and saved in `~/Pictures/Screenshots`. Videos go in `~/Videos/Recordings`
+- Choose whether a video has the laptop's sound, your microphone, both or neither. It remembers
+- Click the red tile in the bar to stop recording, or press the same key again. Restarting unfold doesn't stop it
+- To stop Hyprland animating the frozen screen, give the layer `unfold-capture` the `no_anim` rule
+
 ## Weather
 
 - The tile says what's about to change, or the temperature if nothing is
@@ -190,6 +203,7 @@ Only one shell can receive these at a time. If another one is running, unfold wa
 - Each shows the app's icon, and the picture it came with if there is one
 - Scroll the list to see older ones. The strip under the bell shows how far down you are
 - Click the bell for quiet mode. Urgent ones still come through
+- Apps running in the background sit in a row at the top. Click one to open it, right click for its menu
 
 ## Power
 
@@ -268,6 +282,8 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `NoticeCard.qml`: one notification. `Cover.qml`: album art
 - `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
+- `Capture.qml`, `CaptureView.qml`, `CaptureWindow.qml`, `RecordTile.qml`: takes screenshots and recordings, what you choose with, the window it's in, and the red tile
+- `TrayTile.qml`: one app in the background, above the notifications
 - `Clips.qml`, `ClipTile.qml`: what you've copied, and one row of it in the launcher
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
 - `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
