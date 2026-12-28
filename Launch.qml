@@ -28,6 +28,18 @@ Singleton {
         }
     }
 
+    // Opens the clock on a page, once the launcher's out of the way
+    function later(page: string): void {
+        opening.page = page;
+        opening.restart();
+    }
+    Timer {
+        id: opening
+        property string page
+        interval: 200
+        onTriggered: Chrono.asked(page)
+    }
+
     // How often each app gets opened, so the ones you use get the big tiles
     property var counts: ({})
     FileView {
@@ -66,6 +78,10 @@ Singleton {
         ["Record screen", "film", "pink", "capture video recording stop", () => Capture.recording ? Capture.stop() : Capture.startSoon(true)],
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
+        ["Timer", "timer", "pink", "clock countdown alarm", () => later("timer")],
+        ["Focus", "focus", "violet", "clock pomodoro study", () => later("focus")],
+        ["Stopwatch", "watch", "blue", "clock laps", () => later("watch")],
+        ["World clocks", "world", "yellow", "time zone city", () => later("world")],
         ["Lock", "lock", "orange", "screen", () => Locker.lock()],
         ["Sleep", "moon", "violet", "suspend", () => Locker.sleep()],
         ["Restart", "restart", "orange", "reboot", ["systemctl", "reboot"], true],
@@ -136,6 +152,14 @@ Singleton {
                 run: () => Quickshell.execDetached(["sh", "-c", line])
             };
         }
+        // "!timer 10", or 90s, or 1h30
+        const wait = /^!\s*(t[a-z]*)\s+(.+)$/i.exec(query);
+        const ms = wait && "timer".startsWith(wait[1].toLowerCase()) ? Chrono.parse(wait[2]) : 0;
+        if (ms > 0)
+            return {
+                key: "special", name: Chrono.clock(ms), icon: "", glyph: "timer", hue: "pink", verb: "Enter to start",
+                run: () => Chrono.startTimer(ms)
+            };
         const answer = sum(query);
         return answer === null ? null : {
             key: "special", name: answer, icon: "", glyph: "calculator", hue: "yellow", verb: "Enter to copy",

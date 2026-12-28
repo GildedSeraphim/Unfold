@@ -48,6 +48,7 @@ Item {
     property alias face: faceSlot.data
 
     signal clicked
+    signal middleClicked
     signal scrolled(steps: real)
 
     height: Theme.tile
@@ -137,7 +138,8 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.clicked()
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onClicked: mouse => mouse.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
             onWheel: wheel => root.scrolled(wheel.angleDelta.y / 120)
         }
     }

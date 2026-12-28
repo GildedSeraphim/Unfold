@@ -20,8 +20,8 @@ PanelWindow {
     WlrLayershell.namespace: "unfold-bar"
     color: "transparent"
 
-    // Only takes the keyboard for the launcher, or while a Wi-Fi password is being typed
-    WlrLayershell.keyboardFocus: menu.open || wifi.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Only takes the keyboard for the launcher, the clock if you opened it with a key, or while you're typing in a tile
+    WlrLayershell.keyboardFocus: menu.open || wifi.typing || clock.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region {
         // The strip, or just the edge of the screen to bring the bar back
@@ -70,7 +70,7 @@ PanelWindow {
     // Tucked away, it comes back when the mouse touches the top of the screen. It also looks in
     // when you change workspace, or something pops up from the bell.
     property bool out: true
-    readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || bell.popHeight > 0 || glance.running
+    readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || Chrono.done || bell.popHeight > 0 || glance.running
     onNeededChanged: {
         if (needed) {
             tucking.stop();
@@ -115,10 +115,10 @@ PanelWindow {
         color: Theme.smoke
     }
 
-    // Clicking anywhere else puts the launcher away.
+    // Clicking anywhere else puts the launcher away, and the clock.
     // Hyprland ends any grab when a panel takes the keyboard, so this has to start
     // after the launcher has the keyboard, or it shuts as soon as it opens.
-    readonly property bool pinnedMenu: menu.open && hover.pinned
+    readonly property bool pinnedMenu: (menu.open || clock.open) && hover.pinned
     property bool watching: false
     onPinnedMenuChanged: if (!pinnedMenu) watching = false
     Timer {
@@ -129,7 +129,7 @@ PanelWindow {
     HyprlandFocusGrab {
         active: root.watching
         windows: [root]
-        onCleared: if (menu.open) menu.close()
+        onCleared: if (menu.open || clock.open) hover.shut()
     }
     Connections {
         target: Launch
@@ -137,6 +137,15 @@ PanelWindow {
             const screen = Hyprland.focusedMonitor?.name ?? "";
             if (screen === "" || screen === root.screen?.name)
                 menu.toggle();
+        }
+    }
+
+    Connections {
+        target: Chrono
+        function onAsked(page: string): void {
+            const screen = Hyprland.focusedMonitor?.name ?? "";
+            if (screen === "" || screen === root.screen?.name)
+                clock.summon(page);
         }
     }
 

@@ -12,6 +12,12 @@ Item {
     property bool steady: false
 
     readonly property var glyphs: ({
+            timer: { fill: "M4 1h12v3H4zM4 16h12v3H4zM6 5h8l-3 5 3 5H6l3-5z", line: "" },
+            focus: { fill: "M8 8h4v4H8z", line: "M3 3h14v14H3z" },
+            watch: { fill: "M7 0h6v3H7z", line: "M4 5h12v13H4zM10 8v5" },
+            world: { fill: "", line: "M3 3h14v14H3zM3 10h14M10 3v14" },
+            soon: { fill: "M4 2h2v4H4zM14 2h2v4h-2zM6 11h4v3H6z", line: "M3 5h14v12H3z" },
+            flag: { fill: "M6 3h11v8H6z", line: "M4 2v17" },
             menu: { fill: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", line: "" },
             picture: { fill: "M12 6h3v3h-3z", line: "M2 3h16v14H2zM2 15l5-5 4 4 2-2 5 4" },
             clips: { fill: "M7 1h6v4H7zM6 8h8v2H6zM6 12h5v2H6z", line: "M7 3H3v15h14V3h-4" },

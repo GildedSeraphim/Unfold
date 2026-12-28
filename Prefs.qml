@@ -16,6 +16,7 @@ Singleton {
             middle: "clock",
             bar: "stays",
             speed: "normal",
+            clock: "minutes",
             hidden: []
         })
 
@@ -31,11 +32,14 @@ Singleton {
     property string bar: usual.bar
     // calm, normal or quick
     property string speed: usual.speed
+    // minutes or seconds
+    property string clock: usual.clock
     // Tiles you don't want: weather, vitals, media, bluetooth, battery
     property var hidden: usual.hidden
 
     readonly property bool strip: behind === "strip"
     readonly property bool tucks: bar === "tucks"
+    readonly property bool seconds: clock === "seconds"
     readonly property bool dots: numbers === "dots"
     readonly property real pace: ({ calm: 1.6, quick: 0.6 })[speed] ?? 1
     onTilesChanged: Theme.tiles = tiles
@@ -49,6 +53,7 @@ Singleton {
         { key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
         { key: "bar", name: "The bar", options: [["stays", "Stays put"], ["tucks", "Tucks away"]] },
         { key: "speed", name: "Animations", options: [["calm", "Calm"], ["normal", "Normal"], ["quick", "Quick"]] },
+        { key: "clock", name: "Clock shows", options: [["minutes", "Minutes"], ["seconds", "Seconds"]] },
         { key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
         { key: "", name: "Or just", options: [["surprise", "Surprise me"], ["reset", "Back to normal"]] }
     ]
@@ -85,7 +90,7 @@ Singleton {
     }
 
     function all(): var {
-        return { tiles, behind, numbers, middle, bar, speed, hidden };
+        return { tiles, behind, numbers, middle, bar, speed, clock, hidden };
     }
     function put(some: var): void {
         // Tiles slide to their new places, but only when it's you moving them

@@ -223,9 +223,31 @@ Or from a terminal:
 
 ## Clock
 
-- Hover: open the calendar
-- Scroll on the tile or the calendar, or use the arrows: change month
-- Click the tile, or Today: back to this month
+While something's running, the tile shows the time and a wall of little blocks. The wall comes apart from its open end as time runs out. With more than one thing running, the one that ends first leads and the others get a small square each.
+
+- Middle click the tile: pause or carry on
+- Click it when a timer's done: put it away
+- Everything keeps going if you restart unfold, and still ends on time
+
+What's inside:
+
+- **Calendar**: click the date. Scroll or use the arrows to change month, and click a day to count down to it. Holidays have a pink dot
+- **Timer**: scroll the digits, or pick a length. `!timer 10` in the launcher starts one straight away. So do `!timer 90s` and `!timer 1h30`
+- **Focus**: four rounds with breaks between. Scroll a length to change it. Quiet stops notifications while you focus, and only turns off what it turned on. The seven days at the bottom open your history. Add your own words in `Lines.qml`
+- **Stopwatch**: scroll the laps for older ones
+- **World**: up to five cities. Hover one for its next sunrise or sunset, and click its sun or moon to remove it
+- **Coming up**: your countdowns, and public holidays
+
+Holidays are from [Nager.Date](https://date.nager.at). It's only sent your country, worked out from your time zone, and the year. Messages when time's up need `libnotify`, and the sound needs `sound-theme-freedesktop`.
+
+You can give any of it a key:
+
+    qs -p ~/Github/unfold ipc call clock open timer
+    qs -p ~/Github/unfold ipc call clock timer 10
+    qs -p ~/Github/unfold ipc call clock focus
+    qs -p ~/Github/unfold ipc call clock pause
+
+`open` takes calendar, timer, focus, stopwatch, world or soon. Opened that way it stays until you press Escape, click somewhere else or use the same key again. Space pauses. `focus` starts a session, or pauses it.
 
 ## Wi-Fi
 
@@ -354,6 +376,12 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `Vitals.qml`, `VitalsTile.qml`, `AppMap.qml`, `Tank.qml`: performance readings, their section, the map of apps, and a meter
 - `Flip.qml`: text that folds over when it changes
 - `Roller.qml`: scrolling
+- `Chrono.qml`, `Lines.qml`, `History.qml`: the timer, focus sessions and stopwatch, what focus says to you, and how much you've done
+- `Dates.qml`, `Places.qml`: countdowns and holidays, and the time in other cities
+- `Crumble.qml`: the clock's tile while something's running. `Rolling.qml`: its digits
+- `CalendarPage.qml`, `TimerPage.qml`, `FocusPage.qml`, `WatchPage.qml`, `WorldPage.qml`, `SoonPage.qml`: what's inside the clock
+- `Flap.qml`, `Sand.qml`: one split board digit, and the hourglass
+- `Press.qml`: a block you can press
 - `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in
 - `Bar.qml`: the window

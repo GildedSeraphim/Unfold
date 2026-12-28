@@ -154,7 +154,7 @@ Section {
     width: Theme.tile
     steps: 12
     spanWidth: 472
-    spanHeight: tuning ? 520 : 424
+    spanHeight: tuning ? 568 : 424
 
     onQueryChanged: {
         at = 0;
@@ -727,7 +727,7 @@ Section {
         Key {
             held: !root.tuning
             step: 9
-            y: 480
+            y: 528
             width: 232
             color: Theme.green
             name: "Enter"
@@ -738,7 +738,7 @@ Section {
             held: !root.tuning
             step: 10
             x: 240
-            y: 480
+            y: 528
             width: 232
             ink: Theme.paper
             name: "Esc"

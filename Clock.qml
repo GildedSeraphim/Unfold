@@ -1,113 +1,175 @@
 import Quickshell
 import QtQuick
 
+// The time, and everything to do with it. The date opens the calendar, and each row under it
+// opens something else. While something's running, the tile turns into it.
 Section {
     id: root
 
     readonly property date now: clock.date
     readonly property int pitch: Theme.tile + Theme.gap
+    readonly property var lead: Chrono.lead
 
-    // Months away from this one. `offset` is where you're heading,
-    // `shownOffset` is what the squares say, and catches up while they're folded.
-    property int offset: 0
-    property int shownOffset: 0
-    property bool turning: false
-
-    readonly property date month: new Date(now.getFullYear(), now.getMonth() + shownOffset, 1)
-    // Monday first
-    readonly property int lead: (month.getDay() + 6) % 7
-    readonly property int days: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-    readonly property int today: shownOffset === 0 ? now.getDate() : 0
-
-    function turn(by: int): void {
-        go(offset + by);
-    }
-
-    function go(to: int): void {
-        if (to === offset)
+    // cal, timer, focus, watch, world or soon
+    property string page: "cal"
+    // What's unfolded. Empty while one folds away for the next.
+    property string shown: "cal"
+    function turn(to: string): void {
+        if (to === page && to === shown)
             return;
-        offset = to;
-        turning = true;
+        page = to;
+        shown = "";
+        settle();
         swap.restart();
     }
-
-    function week(day: date): int {
-        // The ISO week is the one its Thursday falls in
-        const thursday = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 3 - (day.getDay() + 6) % 7);
-        const first = new Date(thursday.getFullYear(), 0, 4);
-        return 1 + Math.round(((thursday - first) / 86400000 - 3 + (first.getDay() + 6) % 7) / 7);
+    // Leave everything how you'd expect to find it
+    function settle(): void {
+        calendar.reset();
+        sessions.reset();
+        world.reset();
+    }
+    Timer {
+        id: swap
+        interval: Theme.closeTime + root.steps * Theme.closeStep + 20
+        onTriggered: root.shown = root.page
     }
 
     key: "clock"
     width: 184
-    steps: 11
+    steps: 12
     spanWidth: 520
-    spanHeight: 376
+    spanHeight: 9 * pitch - Theme.gap
+    bare: live > 0
 
-    // Always open on the current month
+    // Opened from the keyboard, so it stays until you're done with it
+    property bool summoned: false
+    readonly property bool typing: summoned || calendar.typing || world.typing
+    readonly property bool writing: calendar.typing || world.typing
+    // Stays put while you're typing, even if the mouse wanders off
+    onWritingChanged: {
+        if (writing)
+            gate.pinned = true;
+        else if (gate.open === key && !summoned)
+            gate.pinned = false;
+        if (!writing)
+            keys.forceActiveFocus();
+    }
+    function summon(to: string): void {
+        if (open && summoned && page === to) {
+            gate.shut();
+            return;
+        }
+        const was = open;
+        summoned = true;
+        gate.show(key);
+        if (was)
+            turn(to);
+        else
+            jump(to);
+        keys.forceActiveFocus();
+    }
+    function jump(to: string): void {
+        swap.stop();
+        page = to;
+        shown = to;
+    }
+    Item {
+        id: keys
+        Keys.onEscapePressed: root.gate.shut()
+        Keys.onSpacePressed: Chrono.toggle()
+    }
+
+    // Opens on whatever's running, or the calendar
     onOpenChanged: {
         if (open) {
-            swap.stop();
-            turning = false;
-            offset = 0;
-            shownOffset = 0;
+            settle();
+            jump(lead?.key ?? "cal");
+        } else {
+            settle();
+            if (summoned) {
+                summoned = false;
+                gate.pinned = false;
+            }
         }
     }
-    onClicked: go(0)
-    onScrolled: steps => wheel.roll(steps)
+    onClicked: {
+        if (lead?.done)
+            Chrono.clearTimer();
+        else if (page !== "cal")
+            turn("cal");
+        else
+            calendar.go(0);
+    }
+    onMiddleClicked: Chrono.toggle()
+    onScrolled: steps => {
+        if (page === "cal")
+            wheel.roll(steps);
+    }
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: Prefs.seconds ? SystemClock.Seconds : SystemClock.Minutes
     }
-
-    // Swap the numbers once the squares have folded away
-    Timer {
-        id: swap
-        interval: Theme.closeTime + root.steps * Theme.closeStep + 20
-        onTriggered: {
-            root.shownOffset = root.offset;
-            root.turning = false;
-        }
-    }
-
     Roller {
         id: wheel
-        onStepped: by => root.turn(-by)
+        onStepped: by => calendar.turn(-by)
     }
 
+    // ---- The tile. It folds over between the time and what's running.
+    property real live: lead ? 1 : 0
+    Behavior on live {
+        NumberAnimation { duration: 420 * Theme.pace; easing.type: Easing.InOutQuad }
+    }
+    // Kept while it folds away
+    property var last: null
+    onLeadChanged: if (lead) last = lead
+
     face: [
-        Rectangle {
+        Item {
             anchors.fill: parent
-            color: "transparent"
-            border.width: Theme.stroke
-            border.color: Theme.paper
-        },
-        Rectangle {
-            width: parent.width
-            height: root.open ? parent.height : 0
-            color: Theme.paper
-            Behavior on height {
-                NumberAnimation { duration: 120 * Theme.pace; easing.type: Easing.OutQuad }
+            visible: root.live < 0.5
+            transform: Rotation {
+                origin.y: Theme.tile / 2
+                axis { x: 1; y: 0; z: 0 }
+                angle: -180 * root.live
+            }
+            Rectangle {
+                anchors.fill: parent
+                // The section leaves this out while it's folding
+                color: root.bare && !Prefs.strip ? Theme.smoke : "transparent"
+                border.width: Theme.stroke
+                border.color: Theme.paper
+            }
+            Rectangle {
+                width: parent.width
+                height: root.open && root.page === "cal" ? parent.height : 0
+                color: Theme.paper
+                Behavior on height {
+                    NumberAnimation { duration: 120 * Theme.pace; easing.type: Easing.OutQuad }
+                }
+            }
+            Label {
+                anchors.centerIn: parent
+                text: Qt.formatDateTime(root.now, Prefs.seconds ? "ddd d  HH:mm:ss" : "ddd d  HH:mm")
+                color: root.open && root.page === "cal" ? Theme.reverse : Theme.paper
             }
         },
-        Label {
-            anchors.centerIn: parent
-            text: Qt.formatDateTime(root.now, "ddd d  HH:mm")
-            color: root.open ? Theme.reverse : Theme.paper
+        Crumble {
+            anchors.fill: parent
+            visible: root.live >= 0.5
+            item: root.last
+            others: Chrono.live.slice(1)
+            time: Qt.formatTime(root.now, "HH:mm")
+            covered: root.open
+            transform: Rotation {
+                origin.y: Theme.tile / 2
+                axis { x: 1; y: 0; z: 0 }
+                angle: 180 * (1 - root.live)
+            }
         }
     ]
 
-    MouseArea {
-        x: root.width + Theme.gap
-        y: Theme.tile
-        width: 328
-        height: root.spanHeight - Theme.tile
-        enabled: root.open
-        onWheel: event => wheel.roll(event.angleDelta.y / 120)
-    }
-
-    // Today, always
+    // ---- Down the left: the date, then everything else
     Block {
         section: root
         hinge: "stretch"
@@ -117,13 +179,14 @@ Section {
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.paper
+            color: root.page === "cal" ? Theme.paper : Theme.smoke
+            Behavior on color { ColorAnimation { duration: 160 * Theme.pace } }
         }
         Label {
             x: 14
             y: -4
             text: root.now.getDate()
-            color: Theme.reverse
+            color: root.page === "cal" ? Theme.reverse : Theme.paper
             font.pixelSize: 108
             font.letterSpacing: -4
             weight: 700
@@ -133,165 +196,80 @@ Section {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
             text: Qt.formatDate(root.now, "MMMM")
-            color: Theme.reverse
-        }
-    }
-
-    // The month on show
-    Block {
-        section: root
-        step: 2
-        y: 4 * root.pitch
-        width: root.width
-        height: Theme.tile
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.smoke
-        }
-        Label {
-            anchors.centerIn: parent
-            text: Qt.formatDate(root.month, "MMMM yyyy")
-        }
-    }
-
-    component Button: Block {
-        id: button
-        property string icon
-        property string label
-        property bool on: false
-        signal pressed
-
-        section: root
-        step: 3
-        y: 5 * root.pitch
-        width: Theme.tile
-        height: Theme.tile
-
-        Rectangle {
-            anchors.fill: parent
-            color: button.on ? Theme.orange : Theme.smoke
-            border.width: button.on ? 0 : Theme.stroke
-            border.color: Theme.idle
-            Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
-        }
-        Icon {
-            anchors.centerIn: parent
-            name: button.icon
-            visible: button.icon !== ""
-        }
-        Label {
-            anchors.centerIn: parent
-            text: button.label
-            color: button.on ? Theme.ink : Theme.paper
+            color: root.page === "cal" ? Theme.reverse : Theme.paper
         }
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: button.pressed()
+            onClicked: root.page === "cal" ? calendar.go(0) : root.turn("cal")
         }
     }
 
-    Button {
-        icon: "previous"
-        onPressed: root.turn(-1)
-    }
-    Button {
-        x: root.pitch
-        width: 88
-        label: "Today"
-        on: root.offset === 0
-        onPressed: root.go(0)
-    }
-    Button {
-        x: 3 * root.pitch
-        icon: "next"
-        onPressed: root.turn(1)
+    Repeater {
+        model: [["timer", "Timer", "pink"], ["focus", "Focus", "violet"], ["watch", "Stopwatch", "blue"], ["world", "World", "yellow"], ["soon", "Coming up", "orange"]]
+
+        Entry {
+            id: entry
+            required property var modelData
+            required property int index
+            readonly property string name: modelData[0]
+            readonly property var running: Chrono.find(name)
+            readonly property var next: name === "soon" ? calendar.hinted ?? Dates.coming[0] ?? null : null
+            section: root
+            step: 2 + index
+            y: (4 + index) * root.pitch
+            width: root.width
+            icon: name
+            iconColor: Theme[modelData[2]]
+            color: Theme[modelData[2]]
+            on: root.page === name
+            label: next?.name ?? modelData[1]
+            note: next ? Dates.until(next.date) : !running ? "" : running.done ? "Done" : running.text
+            onPressed: root.turn(name)
+
+            // How far along it is
+            overlay: Rectangle {
+                x: Theme.tile
+                width: entry.running && !entry.on ? (entry.width - x) * entry.running.share : 0
+                height: Theme.tile
+                color: Qt.alpha(entry.color, 0.36)
+            }
+        }
     }
 
-    Block {
+    // ---- And on the right, one of these
+    CalendarPage {
+        id: calendar
+        x: root.width + Theme.gap
         section: root
-        step: 4
-        y: 6 * root.pitch
-        width: root.width
-        height: Theme.tile
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.smoke
-        }
-        Label {
-            anchors.centerIn: parent
-            text: "Week " + root.week(root.now)
-        }
+        on: root.shown === "cal"
     }
-
-    Repeater {
-        model: ["M", "T", "W", "T", "F", "S", "S"]
-
-        Block {
-            id: heading
-            required property string modelData
-            required property int index
-
-            section: root
-            hinge: "left"
-            step: 1 + Math.floor(index / 2)
-            x: root.width + Theme.gap + index * root.pitch
-            y: root.pitch
-            width: Theme.tile
-            height: Theme.tile
-
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.smoke
-            }
-            Label {
-                anchors.centerIn: parent
-                text: heading.modelData
-                color: Theme.light ? Theme.paper : Theme.yellow
-            }
-        }
+    TimerPage {
+        x: root.width + Theme.gap
+        section: root
+        on: root.shown === "timer"
     }
-
-    // Six weeks of squares, rippling out from the corner nearest the date
-    Repeater {
-        model: 42
-
-        Block {
-            id: cell
-            required property int index
-            readonly property int row: Math.floor(index / 7)
-            readonly property int column: index % 7
-            readonly property int day: index - root.lead + 1
-            readonly property bool real: day >= 1 && day <= root.days
-            readonly property bool isToday: real && day === root.today
-            readonly property bool ahead: root.shownOffset > 0 || (root.shownOffset === 0 && day > root.today)
-
-            section: root
-            held: root.turning || !real
-            step: 2 + Math.floor((row * 2 + column) / 2)
-            x: root.width + Theme.gap + column * root.pitch
-            y: (row + 2) * root.pitch
-            width: Theme.tile
-            height: Theme.tile
-
-            Rectangle {
-                anchors.fill: parent
-                color: cell.isToday ? Theme.orange : Theme.smoke
-            }
-            // Days still to come are a shade lighter
-            Rectangle {
-                anchors.fill: parent
-                visible: cell.ahead && !cell.isToday
-                color: Qt.alpha(Theme.paper, 0.16)
-            }
-            Label {
-                anchors.centerIn: parent
-                text: cell.real ? cell.day : ""
-                color: cell.isToday ? Theme.ink : Theme.paper
-                weight: cell.isToday ? 700 : 600
-            }
-        }
+    FocusPage {
+        id: sessions
+        x: root.width + Theme.gap
+        section: root
+        on: root.shown === "focus"
+    }
+    WatchPage {
+        x: root.width + Theme.gap
+        section: root
+        on: root.shown === "watch"
+    }
+    WorldPage {
+        id: world
+        x: root.width + Theme.gap
+        section: root
+        on: root.shown === "world"
+    }
+    SoonPage {
+        x: root.width + Theme.gap
+        section: root
+        on: root.shown === "soon"
+        onAdding: root.turn("cal")
     }
 }
