@@ -22,11 +22,10 @@ qs -p ~/Github/unfold
 
 It runs beside the bar you already have, and Ctrl+C stops it.
 
-Like it? Three things to do next:
+Like it? Two things to do next:
 
-1. Put your name in `Theme.qml`, next to `me`. It's on the lock screen.
-2. Type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
-3. [Start it with Hyprland and give it some keys](guide/setup.md).
+1. Type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
+2. [Start it with Hyprland and give it some keys](guide/setup.md).
 
 > [!IMPORTANT]
 > The lock screen is on from the start. Before you use it, [try the practice lock](guide/lock-screen.md), which opens by itself after 30 seconds.
@@ -77,5 +76,9 @@ unfold is new, and it's only been used on one laptop so far. If something's off 
 ## Thanks to
 
 [Quickshell](https://quickshell.org), [Open-Meteo](https://open-meteo.com) for the forecast, [lrclib](https://lrclib.net) for lyrics, [Nager.Date](https://date.nager.at) for holidays, and [system24](https://github.com/refact0r/system24) and [midnight](https://github.com/refact0r/midnight-discord), which the Discord theme is built on.
+
+## Licence
+
+unfold is under the [GPL-3.0](LICENSE). Use it and change it however you like. If you share your version, share its code under the same licence.
 
 The fonts are under the SIL Open Font License. Each licence is in [`fonts/`](fonts).

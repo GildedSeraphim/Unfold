@@ -112,7 +112,7 @@ Most things are in `!settings`. These few are in `Theme.qml`:
 
 | Name | What it does |
 |---|---|
-| `me` | Your name on the lock screen. Empty uses your login name |
+| `me` | Your name on the lock screen. It's your login name unless you put another here, or start unfold with `UNFOLD_NAME=Sam` in front |
 | `place` | A town for the weather, like `"Dublin"`. Empty guesses from your internet address |
 | `wallpapers` | The folder your wallpapers are in |
 | `ticker` | `false` stops tiles changing by themselves |

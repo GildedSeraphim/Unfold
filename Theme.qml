@@ -91,7 +91,8 @@ Singleton {
     readonly property bool lock: true
 
     // Your name on the lock screen. Empty uses your login name.
-    readonly property string me: "Craig"
+    // Or start it with UNFOLD_NAME=Sam in front, and leave this file alone.
+    readonly property string me: Quickshell.env("UNFOLD_NAME") ?? ""
 
     // The folder of pictures to pick a wallpaper from, for the desktop and the lock screen
     readonly property string wallpapers: Quickshell.shellPath("Wallpaper")
