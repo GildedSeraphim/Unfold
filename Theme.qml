@@ -55,6 +55,14 @@ Singleton {
     // Where the weather is for, like "Dublin". Empty guesses from your internet address.
     readonly property string place: ""
 
+    // Use this lock screen for the Lock and Sleep buttons, in place of your other shell's.
+    // Practise first: see the README.
+    readonly property bool lock: false
+
+    // For the lock screen. Empty uses your login name, and the wallpaper Caelestia has up.
+    readonly property string me: "Craig"
+    readonly property string wallpaper: ""
+
     // The same name always gets the same colour
     function colorFor(name: string): color {
         const colors = [pink, orange, yellow, green, blue, violet];

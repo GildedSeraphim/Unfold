@@ -118,6 +118,33 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 - Hold for a second to restart or shut down
 - Locking needs a lock screen that listens for `loginctl lock-session`
 
+## Lock screen
+
+Try it in an ordinary window first. This can't lock you out:
+
+    qs -p ~/Github/unfold/preview.qml
+
+Then practise the real thing. With the bar running, this really locks, then opens by itself after 30 seconds:
+
+    qs -p ~/Github/unfold ipc call lock practice
+
+Happy with it? Set `lock` to `true` in `Theme.qml` and the Lock and Sleep buttons use it. Until then they use your other shell's. Closing the lid and locking when idle are still your other shell's job.
+
+- Type your password, or touch the fingerprint reader. The green tile means the reader is listening
+- Fingerprints need `fprintd`, with a finger added by `fprintd-enroll`
+- Wrong tries are never counted, so typos can't block your account
+- Escape clears what you've typed
+- Notifications show how many and from which apps, never what they say
+- It uses the wallpaper Caelestia has up. Set `wallpaper` in `Theme.qml` to use another, and `me` for your name
+
+### If you get stuck
+
+Press Ctrl+Alt+F3, log in, and run this. Then press Ctrl+Alt+F1 (or F2) to go back.
+
+    qs ipc -p ~/Github/unfold --any-display call lock unlock
+
+If the lock screen has crashed, that won't work, because Hyprland stays locked on purpose. `loginctl terminate-user $USER` always gets you out, but closes everything you had open.
+
 ## Files
 
 - `Theme.qml`: colours, sizes and timings
@@ -133,6 +160,8 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`: what the launcher finds, the launcher, and one tile in it
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
+- `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
+- `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in
 - `Roller.qml`: scrolling
 - `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in

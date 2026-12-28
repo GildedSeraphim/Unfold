@@ -1,6 +1,8 @@
 import Quickshell
 
 ShellRoot {
+    Lock {}
+
     Variants {
         model: Quickshell.screens
 

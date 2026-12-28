@@ -48,8 +48,8 @@ Singleton {
         };
     })
     readonly property var commands: [
-        ["Lock", "lock", Theme.orange, "screen", ["loginctl", "lock-session"]],
-        ["Sleep", "moon", Theme.violet, "suspend", ["systemctl", "suspend"]],
+        ["Lock", "lock", Theme.orange, "screen", () => Locker.lock()],
+        ["Sleep", "moon", Theme.violet, "suspend", () => Locker.sleep()],
         ["Restart", "restart", Theme.orange, "reboot", ["systemctl", "reboot"], true],
         ["Shut down", "power", Theme.red, "power off shutdown", ["systemctl", "poweroff"], true],
         ["Mute", "muted", Theme.blue, "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]]
@@ -61,7 +61,7 @@ Singleton {
         // Things you can't take back need Enter twice
         confirm: confirm ?? false,
         verb: "Enter to run",
-        run: () => Quickshell.execDetached(command)
+        run: () => typeof command === "function" ? command() : Quickshell.execDetached(command)
     }))
     readonly property var everything: [...apps, ...commands]
 

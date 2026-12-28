@@ -54,7 +54,6 @@ Section {
         pressable: !hold
         note: hold && fill.width === 0 ? "hold" : ""
         ink: fill.width > 90 ? Theme.ink : Theme.paper
-        onPressed: Quickshell.execDetached(command)
 
         overlay: [
             Rectangle {
@@ -111,14 +110,14 @@ Section {
         y: 48
         icon: "lock"
         label: "Lock"
-        command: ["loginctl", "lock-session"]
+        onPressed: Locker.lock()
     }
     Choice {
         step: 2
         y: 96
         icon: "moon"
         label: "Sleep"
-        command: ["systemctl", "suspend"]
+        onPressed: Locker.sleep()
     }
     Choice {
         step: 3

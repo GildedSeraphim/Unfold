@@ -8,6 +8,8 @@ Item {
     property string name
     property color color: Theme.paper
     property real size: 20
+    // Draws a simpler way. On the lock screen the usual way loses icons once nothing's moving.
+    property bool steady: false
 
     readonly property var glyphs: ({
             menu: { fill: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", line: "" },
@@ -48,6 +50,7 @@ Item {
             skip: { fill: "M14 3h3v14h-3zM3 3v14l10-7z", line: "" },
             bell: { fill: "M4 3h12v9h2v3H2v-3h2zM8 16.5h4v2H8z", line: "" },
             clear: { fill: "", line: "M4 4l12 12M16 4L4 16" },
+            finger: { fill: "", line: "M3 13V3h14v14M6.5 18V6.5h7V18M10 10v9M3 16v3" },
             power: { fill: "", line: "M10 1.5v9M6 5H3v12h14V5h-3" },
             restart: { fill: "M10 0l5 4.5L10 9z", line: "M11 4.5H4v12h12V9" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }
@@ -62,7 +65,13 @@ Item {
         height: 20
         scale: root.size / 20
         transformOrigin: Item.TopLeft
-        preferredRendererType: Shape.CurveRenderer
+        preferredRendererType: root.steady ? Shape.GeometryRenderer : Shape.CurveRenderer
+        // That way has rough edges, so smooth them here
+        layer.enabled: root.steady
+        layer.samples: 4
+        layer.smooth: true
+        layer.mipmap: true
+        layer.textureSize: Qt.size(160, 160)
 
         ShapePath {
             fillColor: root.color

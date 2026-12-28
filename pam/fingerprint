@@ -1,0 +1,3 @@
+#%PAM-1.0
+# One touch at a time. Finger.qml asks again after each one.
+auth    required    pam_fprintd.so max-tries=1

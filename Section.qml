@@ -33,6 +33,34 @@ Item {
     height: Theme.tile
     z: open ? 2 : 1
 
+    // Folds up while the screen's locked, and back down in a wave from the left
+    property real folded: 0
+    readonly property bool away: Locker.away
+    onAwayChanged: {
+        returning.stop();
+        if (away)
+            folded = 1;
+        else
+            returning.start();
+    }
+    SequentialAnimation {
+        id: returning
+        PauseAnimation { duration: 60 * Theme.pace + root.mapToItem(null, 0, 0).x / 5 * Theme.pace }
+        NumberAnimation {
+            target: root
+            property: "folded"
+            to: 0
+            duration: Theme.swingTime
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.swingCurve
+        }
+    }
+    transform: Rotation {
+        origin.x: root.width / 2
+        axis { x: 1; y: 0; z: 0 }
+        angle: root.folded * -90
+    }
+
     readonly property bool hovered: tileHover.hovered || dropHover.hovered
     onHoveredChanged: hovered ? gate.enter(key) : gate.leave(key)
 
