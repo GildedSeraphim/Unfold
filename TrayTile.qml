@@ -18,7 +18,8 @@ Block {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.colorFor(root.item?.id || root.name)
+        color: press.containsMouse ? "#3A2F56" : Theme.smoke
+        Behavior on color { ColorAnimation { duration: 120 * Theme.pace } }
     }
     Image {
         id: logo
@@ -35,9 +36,16 @@ Block {
         anchors.centerIn: parent
         visible: logo.status !== Image.Ready && logo.status !== Image.Loading
         text: root.name.charAt(0).toUpperCase()
-        color: Theme.ink
+        color: Theme.paper
         font.pixelSize: 20
         weight: 700
+    }
+    // Most of these icons are made for dark bars, so the app's colour goes around the edge
+    Rectangle {
+        anchors.fill: parent
+        color: "transparent"
+        border.width: Theme.stroke
+        border.color: root.selected ? Theme.paper : Theme.colorFor(root.item?.id || root.name)
     }
     // It wants something
     Rectangle {
@@ -46,13 +54,6 @@ Block {
         height: 10
         visible: root.item?.status === Status.NeedsAttention
         color: Theme.paper
-    }
-    Rectangle {
-        anchors.fill: parent
-        visible: root.selected || press.containsMouse
-        color: "transparent"
-        border.width: Theme.stroke
-        border.color: Theme.paper
     }
     readonly property alias hovered: press.containsMouse
     MouseArea {
