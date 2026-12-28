@@ -106,6 +106,15 @@ Singleton {
         const query = text.trim();
         if (query.startsWith(">")) {
             const line = query.slice(1).trim();
+            // Not a real command. The launcher opens its switcher for this one.
+            if (line.length >= 5 && "wallpaper".startsWith(line.toLowerCase())) {
+                const any = Wallpapers.files.length > 0;
+                return {
+                    key: "special", name: "Wallpaper", icon: "", glyph: "picture", color: Theme.violet, opens: "wallpapers",
+                    verb: any ? "Enter to open" : "The folder's empty",
+                    run: () => {}
+                };
+            }
             return line === "" ? null : {
                 key: "special", name: line, icon: "", glyph: "terminal", color: Theme.green, verb: "Enter to run",
                 run: () => Quickshell.execDetached(["sh", "-c", line])

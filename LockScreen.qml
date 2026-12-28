@@ -60,7 +60,7 @@ Item {
         }
     }
 
-    // Caelestia writes down which wallpaper is up
+    // With no pictures of its own, it borrows the one Caelestia has up
     FileView {
         id: saved
         path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/caelestia/wallpaper/path.txt`
@@ -70,7 +70,7 @@ Item {
         onLoaded: root.found = text().trim()
     }
     property string found: ""
-    readonly property string picture: Theme.wallpaper || found
+    readonly property string picture: Wallpapers.picture || found
 
     Rectangle {
         anchors.fill: parent
@@ -78,7 +78,7 @@ Item {
     }
     Image {
         anchors.fill: parent
-        source: root.picture === "" ? "" : "file://" + root.picture.replace(/^file:\/\//, "").split("/").map(encodeURIComponent).join("/")
+        source: Wallpapers.url(root.picture)
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: 2880
         asynchronous: true

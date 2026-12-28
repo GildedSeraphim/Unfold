@@ -26,6 +26,7 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Sums work: `12*4`, `15% * 80`, `(3+4)^2`. Enter copies the answer
 - Commands work: lock, sleep, restart, shut down, mute. Restart and shut down need Enter twice
 - Start with `>` to run a shell command, like `> firefox`
+- `>wallpaper` opens the wallpaper switcher
 - Your most opened apps get the biggest tiles. Scroll or keep pressing down for the rest
 
 To open it by tapping Super, add this to your Hyprland config. Take out any other launcher on that key first.
@@ -90,6 +91,22 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 - Drag a level: set it
 - Click an app's letter, or middle click any level: mute
 - Click an output: switch to it
+
+## Wallpaper
+
+- Put pictures in the `Wallpaper` folder. Git ignores it, so they stay on your computer
+- The desktop and the lock screen always show the same one
+- To use a different folder, set `wallpapers` in `Theme.qml`
+
+To change it, type `>wallpaper` in the launcher and press Enter. Then:
+
+- Left and right change it as you go. Scrolling, or clicking a picture, works too
+- Enter keeps it. Escape puts back the one you had
+
+Or from a terminal:
+
+    qs -p ~/Github/unfold ipc call wallpaper next
+    qs -p ~/Github/unfold ipc call wallpaper previous
 
 ## Workspaces
 
@@ -158,7 +175,7 @@ Happy with it? Set `lock` to `true` in `Theme.qml` and the Lock and Sleep button
 - Wrong tries are never counted, so typos can't block your account
 - Escape clears what you've typed
 - Notifications show how many and from which apps, never what they say
-- It uses the wallpaper Caelestia has up. Set `wallpaper` in `Theme.qml` to use another, and `me` for your name
+- It uses the same wallpaper as the desktop. Set `me` in `Theme.qml` for your name
 
 ### If you get stuck
 
@@ -181,7 +198,8 @@ If the lock screen has crashed, that won't work, because Hyprland stays locked o
 - `NoticeCard.qml`: one notification. `Cover.qml`: album art
 - `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
-- `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`: what the launcher finds, the launcher, and one tile in it
+- `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
+- `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
 - `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in

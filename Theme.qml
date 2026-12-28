@@ -65,9 +65,11 @@ Singleton {
     // Practise first: see the README.
     readonly property bool lock: false
 
-    // For the lock screen. Empty uses your login name, and the wallpaper Caelestia has up.
+    // Your name on the lock screen. Empty uses your login name.
     readonly property string me: "Craig"
-    readonly property string wallpaper: ""
+
+    // The folder of pictures to pick a wallpaper from, for the desktop and the lock screen
+    readonly property string wallpapers: Quickshell.shellPath("Wallpaper")
 
     // The same name always gets the same colour
     function colorFor(name: string): color {

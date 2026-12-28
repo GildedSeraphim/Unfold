@@ -3,6 +3,16 @@ import Quickshell
 ShellRoot {
     Lock {}
 
+    // Left alone if there are no pictures, so another shell's wallpaper can show
+    Variants {
+        model: Wallpapers.picture === "" ? [] : Quickshell.screens
+
+        Backdrop {
+            required property var modelData
+            screen: modelData
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 

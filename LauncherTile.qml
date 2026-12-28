@@ -22,6 +22,8 @@ Section {
 
     readonly property var places: searching ? matches : page === 0 ? mosaic : list
     readonly property var found: {
+        if (picking)
+            return [];
         if (query.trim().startsWith(">"))
             return special ? [special] : [];
         if (searching)
@@ -37,6 +39,40 @@ Section {
         return where;
     }
     readonly property var current: found[Math.min(at, found.length - 1)] ?? null
+
+    // Choosing a wallpaper. It changes as you go, so this remembers which one to put back.
+    property bool picking: false
+    property string before: ""
+    // Pictures open in a wave, but ones that turn up later come straight in
+    property bool browsed: false
+    // The one that's up is wide, and the rest share what's left of ten steps
+    readonly property int beside: Math.min(Wallpapers.files.length, 5) - 1
+    readonly property int sliver: beside <= 2 ? 2 : 1
+    readonly property int wide: 10 - sliver * beside
+    readonly property int firstPicture: Math.max(0, Math.min(Wallpapers.files.length - 1 - beside, Wallpapers.at - Math.ceil(beside / 2)))
+    function pictureSlot(index: int): var {
+        const place = index - firstPicture;
+        if (!picking || place < 0 || place > beside)
+            return null;
+        const up = Wallpapers.at - firstPicture;
+        return [place * sliver + (place > up ? wide - sliver : 0), place === up ? wide : sliver];
+    }
+
+    function pick(): void {
+        if (Wallpapers.files.length === 0)
+            return;
+        before = Wallpapers.picture;
+        browsed = false;
+        picking = true;
+    }
+    function browse(by: int): void {
+        browsed = true;
+        Wallpapers.step(by);
+    }
+    function putBack(): void {
+        Wallpapers.use(before);
+        close();
+    }
 
     key: "menu"
     width: Theme.tile
@@ -71,6 +107,7 @@ Section {
     }
     onOpenChanged: {
         if (open) {
+            picking = false;
             input.forceActiveFocus();
             return;
         }
@@ -85,6 +122,7 @@ Section {
         onTriggered: {
             if (root.open)
                 return;
+            picking = false;
             input.text = "";
             root.page = 0;
             root.at = 0;
@@ -95,6 +133,10 @@ Section {
     function run(item: var): void {
         if (!item)
             return;
+        if (item.opens === "wallpapers") {
+            pick();
+            return;
+        }
         if (item.confirm && armed !== item.key) {
             armed = item.key;
             return;
@@ -203,10 +245,33 @@ Section {
             font.weight: 600
             font.variableAxes: Theme.variableFont ? ({ wght: 600 }) : ({})
             clip: true
+            readOnly: root.picking
+            // Still there underneath, so the tile you pressed can fold away as it was
+            opacity: root.picking ? 0 : 1
             onTextChanged: root.query = text
 
             Keys.onPressed: event => {
                 event.accepted = true;
+                if (root.picking) {
+                    switch (event.key) {
+                    case Qt.Key_Left:
+                        root.browse(-1);
+                        break;
+                    case Qt.Key_Right:
+                        root.browse(1);
+                        break;
+                    case Qt.Key_Return:
+                    case Qt.Key_Enter:
+                        root.close();
+                        break;
+                    case Qt.Key_Escape:
+                        root.putBack();
+                        break;
+                    default:
+                        event.accepted = false;
+                    }
+                    return;
+                }
                 switch (event.key) {
                 case Qt.Key_Left:
                     root.move(-1, 0);
@@ -245,9 +310,11 @@ Section {
             x: 14
             height: parent.height
             verticalAlignment: Text.AlignVCenter
-            visible: input.text === ""
-            opacity: 0.7
-            text: "Type to search"
+            visible: input.text === "" || root.picking
+            opacity: root.picking ? 1 : 0.7
+            text: root.picking ? Wallpapers.title(Wallpapers.picture) : "Type to search"
+            width: parent.width - 28 - hint.width - 12
+            elide: Text.ElideRight
         }
         // Names the tiles too small to have room for one
         Label {
@@ -257,7 +324,7 @@ Section {
             width: Math.min(implicitWidth, 200)
             height: parent.height
             verticalAlignment: Text.AlignVCenter
-            text: root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
+            text: root.picking ? `${Wallpapers.at + 1} of ${Wallpapers.files.length}` : root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
             font.pixelSize: 15
             elide: Text.ElideRight
         }
@@ -273,7 +340,10 @@ Section {
             onWheel: event => {
                 turned += event.angleDelta.y;
                 if (Math.abs(turned) >= 120) {
-                    root.turn(turned > 0 ? -1 : 1);
+                    if (root.picking)
+                        root.browse(turned > 0 ? -1 : 1);
+                    else
+                        root.turn(turned > 0 ? -1 : 1);
                     turned = 0;
                 }
             }
@@ -287,6 +357,112 @@ Section {
         // The answer to a sum, or a shell command
         Tile {
             modelData: root.special ?? { key: "special", name: "", icon: "", glyph: "calculator", color: Theme.yellow, verb: "" }
+        }
+
+        Repeater {
+            model: Wallpapers.files
+
+            PictureTile {
+                required property int index
+                required property string modelData
+
+                path: modelData
+                section: root
+                step: root.browsed ? 0 : 2 + Math.max(0, index - root.firstPicture)
+                slot: root.pictureSlot(index)
+                selected: index === Wallpapers.at
+                widest: root.wide * 48 - 8
+                onPressed: {
+                    root.browsed = true;
+                    Wallpapers.use(modelData);
+                }
+            }
+        }
+        Key {
+            step: 5
+            width: Theme.tile
+            color: Theme.violet
+            glyph: "previous"
+            onPressed: root.browse(-1)
+        }
+        Key {
+            step: 6
+            x: 48
+            width: Theme.tile
+            color: Theme.violet
+            glyph: "next"
+            onPressed: root.browse(1)
+        }
+        Key {
+            step: 7
+            x: 96
+            width: 184
+            color: Theme.green
+            name: "Enter"
+            does: "Keep it"
+            onPressed: root.close()
+        }
+        Key {
+            step: 8
+            x: 288
+            width: 184
+            ink: Theme.paper
+            name: "Esc"
+            does: "Put it back"
+            onPressed: root.putBack()
+        }
+    }
+
+    // Along the bottom of the wallpaper switcher. Shows a key, and works as a button too.
+    component Key: Block {
+        id: button
+        property color color: Theme.smoke
+        property color ink: Theme.ink
+        property string glyph: ""
+        property string name: ""
+        property string does: ""
+        signal pressed
+
+        section: root
+        held: !root.picking
+        hinge: "left"
+        y: 288
+        height: Theme.tile
+
+        Rectangle {
+            anchors.fill: parent
+            color: button.color
+        }
+        Icon {
+            anchors.centerIn: parent
+            visible: button.glyph !== ""
+            name: button.glyph
+            color: button.ink
+        }
+        Row {
+            x: 12
+            height: parent.height
+            spacing: 10
+            Label {
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+                text: button.name
+                color: button.ink
+                font.pixelSize: 16
+                weight: 700
+            }
+            Label {
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+                text: button.does
+                color: button.ink
+                font.pixelSize: 16
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: button.pressed()
         }
     }
 

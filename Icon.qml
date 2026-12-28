@@ -13,6 +13,7 @@ Item {
 
     readonly property var glyphs: ({
             menu: { fill: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", line: "" },
+            picture: { fill: "M12 6h3v3h-3z", line: "M2 3h16v14H2zM2 15l5-5 4 4 2-2 5 4" },
             find: { fill: "", line: "M3 3h10v10H3zM13 13l5 5" },
             terminal: { fill: "", line: "M2 4l6 6-6 6M10 16h8" },
             calculator: { fill: "M6 5h8v3H6zM6 11h3v2H6zM11 11h3v2h-3zM6 14h3v2H6zM11 14h3v2h-3z", line: "M3 2h14v16H3z" },
