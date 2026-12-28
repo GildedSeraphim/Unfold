@@ -70,7 +70,10 @@ Singleton {
     // Low notes on the left, high on the right, each from 0 to 1.
     // cava does the listening, and only runs while the bars are on screen.
     readonly property int bars: 22 // the same number as in cava.conf
-    property bool listening: false
+    // How many things on screen want the bars, and how many sections are open
+    property int watchers: 0
+    property int opened: 0
+    readonly property bool listening: watchers > 0
     property var levels: Array(bars).fill(0)
     property bool cavaMissing: false
 

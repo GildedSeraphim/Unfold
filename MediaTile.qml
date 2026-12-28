@@ -27,7 +27,7 @@ Section {
 
     onClicked: Media.player?.togglePlaying()
     onOpenChanged: {
-        Media.listening = open;
+        Media.opened += open ? 1 : -1;
         Effects.listening = open;
         deepest = depth;
     }
@@ -38,6 +38,7 @@ Section {
         artist = Media.artist;
     }
     onTrackChanged: {
+        restart();
         turning = true;
         swap.restart();
     }
@@ -52,13 +53,124 @@ Section {
     }
 
     // Paused counts as off, so it drops back to a frame
-    face: MeterFace {
-        section: root
-        icon: "music"
-        text: Media.title
-        value: Media.progress
-        color: Theme.pink
-        off: !Media.playing
+    face: [
+        MeterFace {
+            section: root
+            icon: "music"
+            value: Media.progress
+            color: Theme.pink
+            off: !Media.playing
+        },
+        Item {
+            id: stage
+            x: Theme.tile
+            width: parent.width - x
+            height: parent.height
+            clip: true
+
+            Flip {
+                x: 6
+                width: parent.width - 12
+                height: parent.height
+                text: root.act === "lyrics" ? root.phrase : Media.title
+                color: root.open ? Theme.ink : Theme.paper
+                opacity: root.act === "bars" ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 200 * Theme.pace } }
+            }
+            // The same bars as inside, small enough for the tile
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6
+                height: 28
+                spacing: 2
+                opacity: root.act === "bars" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 200 * Theme.pace } }
+                Repeater {
+                    model: Media.bars
+                    Rectangle {
+                        required property int index
+                        anchors.bottom: parent.bottom
+                        width: 4
+                        height: 2 + (Media.levels[index] ?? 0) * 26
+                        color: root.barColors[Math.floor(index * 6 / Media.bars)]
+                    }
+                }
+            }
+        }
+    ]
+
+    // What the tile shows while music plays: the title, then the words, then the bars
+    property string turnTo: "title"
+    readonly property bool lively: Theme.lively && Media.playing && !open && visible && !Locker.away
+    readonly property bool wordy: Lyrics.state === "found" && Lyrics.synced
+    readonly property string act: {
+        if (!lively || turnTo === "title")
+            return "title";
+        // Bars fill in for the parts nobody's singing
+        return turnTo === "lyrics" && wordy && phrase !== "" ? "lyrics" : Media.cavaMissing ? "title" : "bars";
+    }
+    onLivelyChanged: restart()
+    function restart(): void {
+        turnTo = "title";
+        rounds.interval = 7000;
+        rounds.restart();
+    }
+    Timer {
+        id: rounds
+        running: root.lively
+        repeat: true
+        onTriggered: {
+            const order = root.wordy ? ["title", "lyrics", "bars"] : ["title", "bars"];
+            root.turnTo = order[(order.indexOf(root.turnTo) + 1) % order.length];
+            interval = { title: 6000, lyrics: 26000, bars: 11000 }[root.turnTo];
+        }
+    }
+
+    // Cava only runs while its bars are on screen, here or inside
+    readonly property bool watching: open || (lively && act === "bars")
+    onWatchingChanged: Media.watchers += watching ? 1 : -1
+    Component.onDestruction: {
+        if (watching)
+            Media.watchers--;
+        if (open)
+            Media.opened--;
+    }
+
+    // The line being sung, broken into pieces that fit, each on for its share of the time
+    FontMetrics {
+        id: ruler
+        font.family: Theme.font
+        font.pixelSize: 17
+        font.weight: 600
+    }
+    readonly property var pieces: {
+        const line = Lyrics.lines[Lyrics.current];
+        if (!wordy || !line || line.text === "...")
+            return [];
+        const parts = [];
+        for (const word of line.text.split(/\s+/)) {
+            const longer = parts.length > 0 ? `${parts[parts.length - 1]} ${word}` : word;
+            if (parts.length > 0 && ruler.advanceWidth(longer) <= width - Theme.tile - 16)
+                parts[parts.length - 1] = longer;
+            else
+                parts.push(word);
+        }
+        return parts;
+    }
+    readonly property string phrase: {
+        if (pieces.length === 0)
+            return "";
+        const line = Lyrics.lines[Lyrics.current];
+        const next = Lyrics.lines[Lyrics.current + 1]?.at ?? line.at + 5;
+        // Sung at a normal pace, then held until the next line, unless that's ages away
+        const sung = Math.min(next - line.at, pieces.length * 1.7);
+        const along = Media.position + 0.2 - line.at;
+        if (along > sung + 5)
+            return "";
+        return pieces[Math.max(0, Math.min(pieces.length - 1, Math.floor(along / sung * pieces.length)))];
     }
 
     Block {

@@ -10,7 +10,39 @@ Section {
     readonly property bool today: chosen === 0
 
     readonly property string kind: today ? Weather.now.kind : day?.kind ?? "cloud"
-    readonly property color hue: Weather.hue(Weather.soonKind)
+    readonly property color hue: showing.hue
+
+    // Mostly what's coming. Now and then, something else for a few seconds.
+    readonly property var facts: {
+        const main = { icon: Weather.icon(Weather.soonKind), text: Weather.ready ? Weather.soon : "...", hue: Weather.hue(Weather.soonKind) };
+        const next = Weather.days[1];
+        if (!next)
+            return [main];
+        return [main,
+            { icon: Weather.icon(Weather.now.kind), text: `${Weather.now.temp}° now`, hue: Weather.hue(Weather.now.kind) },
+            { icon: "thermometer", text: `Feels ${Weather.now.feels}°`, hue: Theme.orange },
+            { icon: "wind", text: `${Weather.now.wind} km/h`, hue: Theme.green },
+            { icon: "sunset", text: `Sets ${Weather.days[0].sunset}`, hue: Theme.violet },
+            { icon: Weather.icon(next.kind), text: `${next.name} ${next.high}°`, hue: Weather.hue(next.kind) }
+        ].filter((fact, i) => i === 0 || fact.text !== main.text && fact.text !== `${main.text} now`);
+    }
+    property int fact: 0
+    property int last: 0
+    readonly property var showing: facts[fact] ?? facts[0]
+
+    Timer {
+        running: Theme.lively && !root.open && root.visible && root.facts.length > 1 && !Locker.away
+        interval: root.fact === 0 ? 24000 : 6000
+        repeat: true
+        onTriggered: {
+            if (root.fact !== 0) {
+                root.fact = 0;
+                return;
+            }
+            root.last = root.last % (root.facts.length - 1) + 1;
+            root.fact = root.last;
+        }
+    }
 
     key: "weather"
     width: 136
@@ -20,9 +52,10 @@ Section {
 
     onClicked: Weather.refresh()
     onOpenChanged: {
-        if (open)
+        if (open) {
+            fact = 0;
             Weather.freshen();
-        else
+        } else
             back.restart();
     }
     Timer {
@@ -38,6 +71,7 @@ Section {
             width: Theme.tile
             height: Theme.tile
             color: root.hue
+            Behavior on color { ColorAnimation { duration: 300 * Theme.pace } }
         }
         Rectangle {
             width: parent.width
@@ -48,18 +82,15 @@ Section {
         Icon {
             x: 10
             y: 10
-            name: Weather.icon(Weather.soonKind)
+            name: root.showing.icon
             color: Theme.ink
         }
-        Label {
+        Flip {
             x: Theme.tile + 4
             width: parent.width - x - 4
             height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: Weather.ready ? Weather.soon : "..."
+            text: root.showing.text
             color: root.open ? Theme.ink : Theme.paper
-            elide: Text.ElideRight
         }
     }
 

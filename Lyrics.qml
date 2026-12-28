@@ -4,7 +4,7 @@ import Quickshell
 import QtQuick
 
 // Lyrics from lrclib.net, a free lyrics library with no account or key.
-// It's sent the track's name, artist, album and length, and only while the media section is open.
+// It's sent the track's name, artist, album and length, while music plays or the media section is open.
 Singleton {
     id: root
 
@@ -29,10 +29,10 @@ Singleton {
 
     readonly property string track: [Media.title, Media.artist, Math.round(Media.length)].join("\n")
     onTrackChanged: {
-        if (Media.listening)
+        if (wanted)
             clear();
     }
-    readonly property bool wanted: Theme.lyrics && Media.listening
+    readonly property bool wanted: Theme.lyrics && (Media.opened > 0 || (Theme.lively && Media.playing))
     onWantedChanged: if (wanted && track !== shown) clear()
 
     property string shown: ""
@@ -52,7 +52,7 @@ Singleton {
     // Players only say where they are when asked. Lyrics need it more often than the time does.
     Timer {
         running: root.wanted && root.synced && root.state === "found" && Media.playing
-        interval: 120
+        interval: Media.opened > 0 ? 120 : 250
         repeat: true
         onTriggered: Media.player?.positionChanged()
     }

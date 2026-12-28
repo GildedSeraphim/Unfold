@@ -45,6 +45,7 @@ PanelWindow {
         Reach { section: power }
         Reach { section: menu }
         Reach { section: weather }
+        Reach { section: vitals }
     }
 
     HoverGate {
@@ -94,6 +95,15 @@ PanelWindow {
         id: clock
         gate: hover
         x: Math.round((root.width - width) / 2)
+        y: Theme.gap
+    }
+
+    // Balances the weather, on the other side of the clock. It gives way to music when there isn't room for both.
+    VitalsTile {
+        id: vitals
+        gate: hover
+        visible: x + width + Theme.gap <= (media.visible ? media.x : volume.x)
+        x: clock.x + clock.width + Theme.gap
         y: Theme.gap
     }
 

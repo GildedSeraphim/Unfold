@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Services.UPower
 import QtQuick
 
 // Every colour, size and timing lives here.
@@ -48,6 +49,11 @@ Singleton {
 
     // Take over notifications from your other shell
     readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") === "1"
+
+    // Tiles that change by themselves: weather, performance and music.
+    // They keep still in power saver mode, to go easy on the battery.
+    readonly property bool ticker: true
+    readonly property bool lively: ticker && PowerProfiles.profile !== PowerProfile.PowerSaver
 
     // Look lyrics up on lrclib.net. It's sent the name of what you're playing.
     readonly property bool lyrics: true

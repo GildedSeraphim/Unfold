@@ -2,7 +2,7 @@
 
 A square, colourful bar for Hyprland, built on Quickshell. Everything unfolds from the tile it belongs to.
 
-So far: launcher, workspaces, weather, clock, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
+So far: launcher, workspaces, weather, clock, performance, media, volume, Wi-Fi, Bluetooth, notifications, battery and power.
 
 ## Try it
 
@@ -46,6 +46,21 @@ In an older one:
 - The forecast is from [open-meteo.com](https://open-meteo.com)
 - It finds you by asking [ipinfo.io](https://ipinfo.io) where your internet address is. That can be a town or two out, and a VPN will fool it. Set `place` in `Theme.qml` to use a town instead
 
+## Performance
+
+- The tile is a live graph of how busy the processor is
+- Inside: the last while of processor load, graphics, memory, every thread, and network speed
+- The map shows what's running. Bigger means it's using more. Switch between memory and processor above it
+- Hover an app for a cross. Click it twice to ask that app to close. Anything the desktop needs can't be closed
+- It hides on narrow screens when there's music, to leave room
+
+## Tiles that change by themselves
+
+- Weather is mostly what's coming next, with a quick look at something else now and then
+- Performance does the same with temperature and memory
+- Music goes round the title, the words being sung, and the bars. The bars fill in when nobody's singing
+- They hold still in power saver mode. Set `ticker` to `false` in `Theme.qml` to stop them for good
+
 ## Media
 
 - Only there when something can play
@@ -65,7 +80,7 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 ### Lyrics
 
 - They follow the song. Click a line to jump to it
-- They come from [lrclib.net](https://lrclib.net), which is sent the name, artist, album and length of what's playing. Set `lyrics` to `false` in `Theme.qml` to turn that off
+- They come from [lrclib.net](https://lrclib.net), which is sent the name, artist, album and length of whatever's playing. Set `lyrics` to `false` in `Theme.qml` to turn that off
 
 ## Volume
 
@@ -89,12 +104,20 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 - Scroll on the tile or the calendar, or use the arrows: change month
 - Click the tile, or Today: back to this month
 
-## Wi-Fi and Bluetooth
+## Wi-Fi
 
-- Click the tile: on or off
-- Click a row: connect or disconnect
-- New Wi-Fi network: click it, type the password, Enter. Escape backs out
-- New Bluetooth devices still need pairing elsewhere
+- Click the tile: on or off. Click a row: connect or disconnect
+- New network: click it, type the password, Enter. Hold the eye to see what you've typed. Escape backs out
+- If the password's wrong it tells you and asks again, even for a network you've joined before
+- Hover a saved network for a cross. Click it twice to forget the network
+- Networks that need a username, like eduroam, still have to be set up elsewhere
+
+## Bluetooth
+
+- Click the tile: on or off. Click a row: connect or disconnect
+- "Add a device" looks for anything nearby. Put yours in pairing mode, then pick it
+- Hover a device for a cross. Click it twice to forget the device
+- Devices that make you type or confirm a code may refuse to pair
 
 ## Battery
 
@@ -162,6 +185,8 @@ If the lock screen has crashed, that won't work, because Hyprland stays locked o
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky
 - `Lock.qml`, `Locker.qml`: does the locking, and asks for it. `LockScreen.qml`, `Slab.qml`: what it looks like, and one block of it
 - `Password.qml`, `Finger.qml`: check your password and fingerprint, with the rules in `pam/`. `preview.qml`: the window to try it in
+- `Vitals.qml`, `VitalsTile.qml`, `AppMap.qml`, `Tank.qml`: performance readings, their section, the map of apps, and a meter
+- `Flip.qml`: text that folds over when it changes
 - `Roller.qml`: scrolling
 - `Workspace.qml`, `Clock.qml`, `MediaTile.qml`, `Volume.qml`, `WifiTile.qml`, `BluetoothTile.qml`, `BellTile.qml`, `BatteryTile.qml`, `PowerTile.qml`: the sections, made from the parts above
 - `Reach.qml`: the part of the screen a section can be clicked in

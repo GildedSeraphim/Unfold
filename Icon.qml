@@ -51,6 +51,12 @@ Item {
             bell: { fill: "M4 3h12v9h2v3H2v-3h2zM8 16.5h4v2H8z", line: "" },
             clear: { fill: "", line: "M4 4l12 12M16 4L4 16" },
             finger: { fill: "", line: "M3 13V3h14v14M6.5 18V6.5h7V18M10 10v9M3 16v3" },
+            eye: { fill: "M8 8h4v4H8z", line: "M1 10l4-5h10l4 5-4 5H5z" },
+            plus: { fill: "M8.5 3h3v5.5H17v3h-5.5V17h-3v-5.5H3v-3h5.5z", line: "" },
+            layers: { fill: "M2 3h16v4H2zM2 8.5h16v4H2zM2 14h16v4H2z", line: "" },
+            chip: { fill: "M8 8h4v4H8z", line: "M4.5 4.5h11v11h-11zM8 1v3.500M12 1v3.500M8 15.500V19M12 15.500V19M1 8h3.500M1 12h3.500M15.500 8H19M15.500 12H19" },
+            down: { fill: "M8.5 2h3v9H16l-6 7-6-7h4.500z", line: "" },
+            up: { fill: "M8.5 18h3V9H16l-6-7-6 7h4.500z", line: "" },
             power: { fill: "", line: "M10 1.5v9M6 5H3v12h14V5h-3" },
             restart: { fill: "M10 0l5 4.5L10 9z", line: "M11 4.5H4v12h12V9" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }

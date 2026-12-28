@@ -16,6 +16,12 @@ Block {
     property bool on: false
     property bool busy: false
     property bool pressable: true
+    // Shows a cross while hovered. It asks again before it does anything.
+    property bool removable: false
+    property bool removing: false
+    signal removed
+    onShownChanged: removing = false
+    readonly property bool crossed: removable && !showField && (rowHover.hovered || removing)
 
     // Anything put inside replaces the name and note
     property alias field: fieldSlot.data
@@ -91,15 +97,21 @@ Block {
         anchors.fill: parent
         enabled: root.pressable && !root.showField
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.pressed()
+        onClicked: {
+            if (root.removing)
+                root.removing = false;
+            else
+                root.pressed();
+        }
     }
+    HoverHandler { id: rowHover }
     Label {
         x: 50
-        width: parent.width - x - 12 - (noteLabel.visible ? noteLabel.width + 8 : 0) - (noteGlyph.visible ? 24 : 0)
+        width: parent.width - x - 12 - (noteLabel.visible ? noteLabel.width + 8 : 0) - (noteGlyph.visible ? 24 : 0) - (root.crossed ? cross.width : 0)
         height: parent.height
         visible: !root.showField
         verticalAlignment: Text.AlignVCenter
-        text: root.label
+        text: root.removing ? "Forget it?" : root.label
         color: root.ink
         font.pixelSize: 16
         elide: Text.ElideRight
@@ -109,7 +121,7 @@ Block {
         anchors.right: parent.right
         anchors.rightMargin: 12
         height: parent.height
-        visible: root.note !== "" && !root.showField
+        visible: root.note !== "" && !root.showField && !root.crossed
         verticalAlignment: Text.AlignVCenter
         text: root.note
         color: root.ink
@@ -121,9 +133,52 @@ Block {
         anchors.rightMargin: 12
         y: 12
         size: 16
-        visible: root.noteIcon !== "" && root.note === "" && !root.showField
+        visible: root.noteIcon !== "" && root.note === "" && !root.showField && !root.crossed
         name: root.noteIcon
         color: root.ink
+    }
+    Rectangle {
+        id: cross
+        anchors.right: parent.right
+        width: root.removing ? 72 : Theme.tile
+        height: Theme.tile
+        visible: root.crossed
+        color: root.removing ? Theme.red : crossPress.containsMouse ? Qt.alpha(root.ink, 0.2) : "transparent"
+        Behavior on width { NumberAnimation { duration: 160 * Theme.pace; easing.type: Easing.OutCubic } }
+        Icon {
+            anchors.centerIn: parent
+            size: 14
+            visible: !root.removing
+            name: "clear"
+            color: root.ink
+        }
+        Label {
+            anchors.centerIn: parent
+            visible: root.removing
+            text: "Forget"
+            color: Theme.ink
+            font.pixelSize: 15
+        }
+        MouseArea {
+            id: crossPress
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (root.removing) {
+                    root.removing = false;
+                    root.removed();
+                } else {
+                    root.removing = true;
+                    calm.restart();
+                }
+            }
+        }
+        Timer {
+            id: calm
+            interval: 4000
+            onTriggered: root.removing = false
+        }
     }
     Item {
         id: fieldSlot

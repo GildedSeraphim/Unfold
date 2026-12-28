@@ -10,7 +10,37 @@ Section {
 
     // The network waiting for a password
     property var asking: null
+    property string again: ""
     readonly property bool typing: asking !== null
+
+    function ask(network: var, why: string): void {
+        again = why;
+        asking = network;
+        // Stays put while you reach for the keyboard, and while it's trying
+        gate.pinned = true;
+    }
+    function done(): void {
+        asking = null;
+        again = "";
+        if (gate.open === key)
+            gate.pinned = false;
+    }
+
+    Connections {
+        target: Wifi
+        function onJoined(): void {
+            if (root.open)
+                root.done();
+        }
+        function onRefused(network: var, password: bool, why: string): void {
+            if (!root.open)
+                return;
+            if (password)
+                root.ask(network, why);
+            else
+                root.done();
+        }
+    }
 
     key: "wifi"
     width: Theme.tile
@@ -20,7 +50,8 @@ Section {
 
     onClicked: Wifi.toggle()
     onOpenChanged: {
-        asking = null;
+        if (!open && typing)
+            done();
         if (Wifi.wifi)
             Wifi.wifi.scannerEnabled = open;
     }
@@ -74,10 +105,12 @@ Section {
             bars: Wifi.bars(modelData)
             label: modelData?.name ?? ""
             on: modelData?.connected ?? false
-            busy: modelData?.stateChanging ?? false
-            note: trouble
+            busy: Wifi.joining === modelData || (modelData?.stateChanging ?? false)
+            note: trouble || (Wifi.joining === modelData ? "Joining" : "")
             noteIcon: modelData && !modelData.known && !Wifi.open(modelData) ? "lock" : ""
             showField: asked
+            removable: (modelData?.known ?? false) && Wifi.joining !== modelData
+            onRemoved: Wifi.forget(modelData)
 
             Behavior on y {
                 NumberAnimation { duration: 220 * Theme.pace; easing.type: Easing.OutCubic }
@@ -85,17 +118,19 @@ Section {
 
             onAskedChanged: {
                 password.text = "";
+                password.plain = false;
+                // Once it's on screen, or it won't take the keyboard
                 if (asked)
-                    password.forceActiveFocus();
+                    Qt.callLater(() => password.forceActiveFocus());
             }
             onPressed: {
                 trouble = "";
                 if (modelData.connected)
                     modelData.disconnect();
                 else if (modelData.known || Wifi.open(modelData))
-                    modelData.connect();
+                    Wifi.join(modelData, "");
                 else if (Wifi.takesPassword(modelData))
-                    root.asking = modelData;
+                    root.ask(modelData, "");
                 else
                     complain("Needs setup");
             }
@@ -111,9 +146,10 @@ Section {
                 onTriggered: entry.trouble = ""
             }
             Connections {
-                target: entry.modelData
-                function onConnectionFailed(reason: int): void {
-                    entry.complain(reason === ConnectionFailReason.NoSecrets ? "Wrong password" : "Couldn't join");
+                target: Wifi
+                function onRefused(network: var, password: bool, why: string): void {
+                    if (network === entry.modelData && !password)
+                        entry.complain(why);
                 }
             }
 
@@ -122,30 +158,57 @@ Section {
                     height: parent.height
                     visible: password.text === ""
                     verticalAlignment: Text.AlignVCenter
-                    text: "Password"
-                    opacity: 0.6
+                    text: root.again ? `${root.again}. Try again` : "Password"
+                    color: root.again ? Theme.red : Theme.paper
+                    opacity: root.again ? 1 : 0.6
                     font.pixelSize: 16
                 },
                 TextInput {
                     id: password
-                    anchors.fill: parent
+                    property bool plain: false
+                    width: parent.width - 34
+                    height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password
+                    echoMode: plain ? TextInput.Normal : TextInput.Password
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                     color: Theme.paper
                     selectionColor: Theme.green
                     font.family: Theme.font
                     font.pixelSize: 16
                     clip: true
-                    // Don't close on someone halfway through a password
-                    onTextChanged: root.gate.pinned = entry.asked && text !== ""
+                    onVisibleChanged: if (visible && entry.asked) forceActiveFocus()
                     onAccepted: {
-                        if (text === "")
+                        // Every Wi-Fi password is at least eight long
+                        if (text.length < 8) {
+                            root.again = "Too short";
+                            text = "";
                             return;
-                        entry.modelData.connectWithPsk(text);
+                        }
+                        const secret = text;
+                        const network = entry.modelData;
                         root.asking = null;
+                        root.again = "";
+                        Wifi.join(network, secret);
                     }
-                    Keys.onEscapePressed: root.asking = null
+                    Keys.onEscapePressed: root.done()
+                },
+                // Hold to see what you've typed
+                Item {
+                    anchors.right: parent.right
+                    width: 28
+                    height: parent.height
+                    visible: password.text !== ""
+                    Icon {
+                        anchors.centerIn: parent
+                        size: 18
+                        name: "eye"
+                        opacity: password.plain ? 1 : 0.6
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onPressedChanged: password.plain = pressed
+                    }
                 }
             ]
         }
