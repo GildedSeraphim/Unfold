@@ -5,9 +5,9 @@ import Quickshell.Services.Notifications
 import QtQuick
 import QtQml
 
-// Notifications. Only one shell can receive them at a time, so this stays out of
-// the way until it's told to take over: set `notifications` in Theme.qml, or run
-// with UNFOLD_NOTIFY=1. If another shell has them, it waits for that one to quit.
+// Notifications. Only one shell can receive them at a time. If another one has them,
+// this waits for it to quit. To leave them alone altogether, set `notifications` to
+// false in Theme.qml, or run with UNFOLD_NOTIFY=0.
 Singleton {
     id: root
 

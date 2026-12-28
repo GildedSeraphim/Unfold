@@ -1,0 +1,59 @@
+#!/bin/bash
+# Gets you back in when the lock screen has crashed or frozen, without closing your apps.
+#
+#   Ctrl+Alt+F3, log in, then:   ~/Github/unfold/rescue
+#
+# It starts unfold again with the practice lock, which opens with your password
+# or by itself after 30 seconds. Needs allow_session_lock_restore in Hyprland's config.
+#
+#   rescue crash                 kills unfold on purpose, to rehearse
+
+here=$(dirname "$(readlink -f "$0")")
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+# Only ever your own, never another account's
+stop() { pkill -9 -u "$(id -u)" -x 'qs|quickshell'; }
+
+if [ "$1" = crash ]; then
+    stop && echo "Killed unfold. If the screen was locked, it's stuck now. Run this again without \"crash\"."
+    exit
+fi
+
+# Find the Hyprland that's running, and the display it's on
+pid=
+for lock in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.lock; do
+    [ -r "$lock" ] || continue
+    { read -r found; read -r display; } < "$lock"
+    if [ -n "$found" ] && kill -0 "$found" 2>/dev/null; then
+        pid=$found
+        export WAYLAND_DISPLAY=$display
+        export HYPRLAND_INSTANCE_SIGNATURE=$(basename "$(dirname "$lock")")
+        break
+    fi
+done
+if [ -z "$pid" ]; then
+    echo "Hyprland isn't running for $USER, so there's nothing to rescue. Log in as usual."
+    exit 1
+fi
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland
+screen=$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | sed -n 's/^XDG_VTNR=//p')
+
+echo "Restarting unfold..."
+stop
+sleep 1
+qs -d -p "$here" >/dev/null 2>&1
+
+for _ in $(seq 20); do
+    sleep 0.5
+    if qs ipc -p "$here" --any-display call lock practice >/dev/null 2>&1; then
+        echo "Done. Press Ctrl+Alt+F${screen:-1} to go back."
+        echo "Type your password there, or wait 30 seconds."
+        exit
+    fi
+done
+
+echo "unfold wouldn't start. Here's why:"
+timeout 5 qs -p "$here" 2>&1 | tail -n 15
+echo
+echo "Last resort, which closes everything you have open:  loginctl terminate-user $USER"
+exit 1

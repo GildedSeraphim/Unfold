@@ -59,8 +59,8 @@ Singleton {
     // UNFOLD_SLOW=1 plays everything at a fifth of the speed
     readonly property real pace: Quickshell.env("UNFOLD_SLOW") ? 5 : 1
 
-    // Take over notifications from your other shell
-    readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") === "1"
+    // Receive notifications. UNFOLD_NOTIFY=0 leaves them to another shell.
+    readonly property bool notifications: Quickshell.env("UNFOLD_NOTIFY") !== "0"
 
     // Tiles that change by themselves: weather, performance and music.
     // They keep still in power saver mode, to go easy on the battery.
@@ -73,9 +73,9 @@ Singleton {
     // Where the weather is for, like "Dublin". Empty guesses from your internet address.
     readonly property string place: ""
 
-    // Use this lock screen for the Lock and Sleep buttons, in place of your other shell's.
+    // Use this lock screen for the Lock and Sleep buttons. False asks your other shell instead.
     // Practise first: see the README.
-    readonly property bool lock: false
+    readonly property bool lock: true
 
     // Your name on the lock screen. Empty uses your login name.
     readonly property string me: "Craig"

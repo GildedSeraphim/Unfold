@@ -153,11 +153,9 @@ Or from a terminal:
 
 ## Notifications
 
-Only one shell can receive these at a time, so they stay with your other shell until you say otherwise. To try them here, stop the other shell and run:
+Only one shell can receive these at a time. If another one is running, unfold waits for it to quit. To leave them to the other shell, set `notifications` to `false` in `Theme.qml`, or run:
 
-    UNFOLD_NOTIFY=1 qs -p ~/Github/unfold
-
-To keep them, set `notifications` to `true` in `Theme.qml`.
+    UNFOLD_NOTIFY=0 qs -p ~/Github/unfold
 
 - Click a card to open it, right click to dismiss it
 - Click the bell for quiet mode. Urgent ones still come through
@@ -166,7 +164,7 @@ To keep them, set `notifications` to `true` in `Theme.qml`.
 
 - Click to lock or sleep
 - Hold for a second to restart or shut down
-- Locking needs a lock screen that listens for `loginctl lock-session`
+- Sleep locks first
 
 ## Lock screen
 
@@ -178,7 +176,21 @@ Then practise the real thing. With the bar running, this really locks, then open
 
     qs -p ~/Github/unfold ipc call lock practice
 
-Happy with it? Set `lock` to `true` in `Theme.qml` and the Lock and Sleep buttons use it. Until then they use your other shell's. Closing the lid and locking when idle are still your other shell's job.
+The Lock and Sleep buttons use the real one, without the 30 seconds. Set `lock` to `false` in `Theme.qml` if another shell should do it.
+
+To lock when you're away or the laptop sleeps, install [hypridle](https://github.com/hyprwm/hypridle), start it with Hyprland, and put this in `~/.config/hypr/hypridle.conf`:
+
+    general {
+        lock_cmd = qs -p ~/Github/unfold ipc call lock lock
+        before_sleep_cmd = loginctl lock-session
+        inhibit_sleep = 3
+    }
+    listener {
+        timeout = 300
+        on-timeout = loginctl lock-session
+    }
+
+`inhibit_sleep = 3` makes sleep wait until the screen has really locked.
 
 - Type your password, or touch the fingerprint reader. The green tile means the reader is listening
 - Fingerprints need `fprintd`, with a finger added by `fprintd-enroll`
@@ -189,11 +201,19 @@ Happy with it? Set `lock` to `true` in `Theme.qml` and the Lock and Sleep button
 
 ### If you get stuck
 
-Press Ctrl+Alt+F3, log in, and run this. Then press Ctrl+Alt+F1 (or F2) to go back.
+Press Ctrl+Alt+F3, log in, and run this. It works even if the lock screen has crashed, and your apps stay open:
 
-    qs ipc -p ~/Github/unfold --any-display call lock unlock
+    ~/Github/unfold/rescue
 
-If the lock screen has crashed, that won't work, because Hyprland stays locked on purpose. `loginctl terminate-user $USER` always gets you out, but closes everything you had open.
+It starts unfold again with the practice lock, and tells you which keys take you back. Then type your password, or wait 30 seconds.
+
+It needs this in your Hyprland config, or Hyprland won't let a new lock screen take over from a crashed one. In a Lua config:
+
+    hl.config({ misc = { allow_session_lock_restore = true } })
+
+To rehearse, save your work, lock the screen, then run `~/Github/unfold/rescue crash` from Ctrl+Alt+F3 before the real thing.
+
+If all else fails, `loginctl terminate-user $USER` always gets you out, but closes everything you had open.
 
 ## Files
 

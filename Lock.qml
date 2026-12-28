@@ -21,8 +21,16 @@ Scope {
     Component.onCompleted: Locker.away = Qt.binding(() => held.locked)
 
     function lock(practice: bool): void {
-        if (held.locked)
+        if (held.locked) {
+            // A real lock takes over from a practice one, or from one that's just opening.
+            // Otherwise the laptop could go to sleep locked and wake up open.
+            if (!practice) {
+                left = 0;
+                folding.stop();
+                leaving = false;
+            }
             return;
+        }
         Quickshell.watchFiles = false;
         leaving = false;
         left = practice ? 30 : 0;

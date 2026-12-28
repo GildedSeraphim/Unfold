@@ -14,7 +14,7 @@ Singleton {
     signal asked(practice: bool)
     signal released
 
-    // Until you turn it on in Theme.qml, your other shell keeps doing this
+    // With it turned off in Theme.qml, your other shell does this
     function lock(): void {
         if (Theme.lock)
             asked(false);
