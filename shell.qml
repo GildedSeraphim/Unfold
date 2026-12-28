@@ -8,6 +8,7 @@ ShellRoot {
     Component.onCompleted: {
         Hues.wake();
         Borders.wake();
+        Clips.wake();
     }
 
     Lock {}

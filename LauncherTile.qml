@@ -11,7 +11,7 @@ Section {
     property string armed: ""
 
     readonly property bool searching: query.trim() !== ""
-    readonly property var special: Launch.special(query)
+    readonly property var special: clipping ? null : Launch.special(query)
     readonly property int pages: Math.max(1, 1 + Math.ceil((Launch.ranked.length - mosaic.length) / list.length))
 
     // Places are [x, y, wide, tall] in 48px steps
@@ -22,7 +22,7 @@ Section {
 
     readonly property var places: searching ? matches : page === 0 ? mosaic : list
     readonly property var found: {
-        if (picking)
+        if (picking || clipping)
             return [];
         if (query.trim().startsWith(">"))
             return special ? [special] : [];
@@ -39,6 +39,45 @@ Section {
         return where;
     }
     readonly property var current: found[Math.min(at, found.length - 1)] ?? null
+
+    // Looking through what you've copied. Typing narrows it down.
+    property bool clipping: false
+    readonly property var clips: clipping ? Clips.search(query) : []
+    readonly property var clip: clips[Math.min(at, clips.length - 1)] ?? null
+    // The first one on show
+    property int clipFrom: 0
+    readonly property var clipSlots: {
+        const where = {};
+        let row = 0;
+        for (let i = clipFrom; i < clips.length; i++) {
+            const tall = clips[i].kind === "picture" ? 2 : 1;
+            if (row + tall > 7)
+                break;
+            where[clips[i].id] = [row, tall];
+            row += tall;
+        }
+        return where;
+    }
+    function look(): void {
+        input.text = "";
+        at = 0;
+        clipFrom = 0;
+        clipping = true;
+        Clips.refresh();
+    }
+    function step(by: int): void {
+        at = Math.max(0, Math.min(clips.length - 1, at + by));
+        if (at < clipFrom)
+            clipFrom = at;
+        while (clip && !clipSlots[clip.id] && clipFrom < at)
+            clipFrom++;
+    }
+    function take(item: var): void {
+        if (!item)
+            return;
+        close();
+        Clips.copy(item);
+    }
 
     // Choosing a wallpaper. It changes as you go, so this remembers which one to put back.
     property bool picking: false
@@ -87,6 +126,7 @@ Section {
         at = 0;
         page = 0;
         armed = "";
+        clipFrom = 0;
         // Once you've typed, moving the mouse away won't close it
         if (open && query !== "") {
             summoned = true;
@@ -111,7 +151,11 @@ Section {
     onOpenChanged: {
         if (open) {
             picking = false;
+            clipping = false;
             input.forceActiveFocus();
+            if (Launch.wants === "clips")
+                look();
+            Launch.wants = "";
             return;
         }
         summoned = false;
@@ -126,6 +170,7 @@ Section {
             if (root.open)
                 return;
             picking = false;
+            clipping = false;
             input.text = "";
             root.page = 0;
             root.at = 0;
@@ -140,6 +185,10 @@ Section {
             pick();
             return;
         }
+        if (item.opens === "clips") {
+            look();
+            return;
+        }
         if (item.confirm && armed !== item.key) {
             armed = item.key;
             return;
@@ -149,7 +198,7 @@ Section {
     }
 
     function turn(by: int): void {
-        if (searching || page + by < 0 || page + by >= pages)
+        if (searching || clipping || page + by < 0 || page + by >= pages)
             return;
         page += by;
         at = 0;
@@ -281,6 +330,42 @@ Section {
                     }
                     return;
                 }
+                if (root.clipping) {
+                    switch (event.key) {
+                    case Qt.Key_Up:
+                        root.step(-1);
+                        break;
+                    case Qt.Key_Down:
+                        root.step(1);
+                        break;
+                    case Qt.Key_PageUp:
+                        root.step(-6);
+                        break;
+                    case Qt.Key_PageDown:
+                        root.step(6);
+                        break;
+                    case Qt.Key_Return:
+                    case Qt.Key_Enter:
+                        root.take(root.clip);
+                        break;
+                    case Qt.Key_Delete:
+                        if (root.clip) {
+                            Clips.remove(root.clip);
+                            root.step(0);
+                        }
+                        break;
+                    case Qt.Key_Escape:
+                        // Back a step at a time
+                        if (text !== "")
+                            text = "";
+                        else
+                            root.clipping = false;
+                        break;
+                    default:
+                        event.accepted = false;
+                    }
+                    return;
+                }
                 switch (event.key) {
                 case Qt.Key_Left:
                     root.move(-1, 0);
@@ -321,7 +406,7 @@ Section {
             verticalAlignment: Text.AlignVCenter
             visible: input.text === "" || root.picking
             opacity: root.picking ? 1 : 0.7
-            text: root.picking ? Wallpapers.title(Wallpapers.picture) : "Type to search"
+            text: root.picking ? Wallpapers.title(Wallpapers.picture) : root.clipping ? "Search what you've copied" : "Type to search, or ! for commands"
             width: parent.width - 28 - hint.width - 12
             elide: Text.ElideRight
         }
@@ -333,7 +418,7 @@ Section {
             width: Math.min(implicitWidth, 200)
             height: parent.height
             verticalAlignment: Text.AlignVCenter
-            text: root.picking ? `${Wallpapers.at + 1} of ${Wallpapers.files.length}` : root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
+            text: root.picking ? `${Wallpapers.at + 1} of ${Wallpapers.files.length}` : root.clipping ? (!Clips.there ? "Needs cliphist" : root.clips.length === 0 ? (root.searching ? "Nothing found" : "Nothing yet") : `${Math.min(root.at, root.clips.length - 1) + 1} of ${root.clips.length}`) : root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
             font.pixelSize: 15
             elide: Text.ElideRight
         }
@@ -351,6 +436,8 @@ Section {
                 if (Math.abs(turned) >= 120) {
                     if (root.picking)
                         root.browse(turned > 0 ? -1 : 1);
+                    else if (root.clipping)
+                        root.step(turned > 0 ? -1 : 1);
                     else
                         root.turn(turned > 0 ? -1 : 1);
                     turned = 0;
@@ -366,6 +453,33 @@ Section {
         // The answer to a sum, or a shell command
         Tile {
             modelData: root.special ?? { key: "special", name: "", icon: "", glyph: "calculator", hue: "yellow", verb: "" }
+        }
+
+        // By id, so the rest slide up when one goes instead of all being remade
+        Repeater {
+            model: ScriptModel {
+                values: root.clipping || clearing.running ? Clips.items.map(item => item.id) : []
+            }
+
+            ClipTile {
+                id: copied
+                required property int index
+                required property string modelData
+
+                // Keeps hold of it while it folds away
+                property var kept: null
+                readonly property var now: Clips.items.find(item => item.id === modelData) ?? null
+                onNowChanged: if (now) kept = now
+                Component.onCompleted: kept = now
+
+                item: kept
+                section: root
+                step: 2 + Math.min(7, Math.max(0, index - root.clipFrom))
+                slot: root.clipSlots[modelData] ?? null
+                selected: slot !== null && root.clip?.id === modelData
+                onPressed: root.take(kept)
+                onPointed: root.at = root.clips.indexOf(now)
+            }
         }
 
         Repeater {

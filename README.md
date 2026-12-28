@@ -24,9 +24,9 @@ tries another font: barlow, chivo, archivo, schibsted, saira or chakra. Set the 
 - Hover it, or open it from the keyboard (below). Start typing to search
 - Arrow keys move, Enter opens, Escape clears and then closes
 - Sums work: `12*4`, `15% * 80`, `(3+4)^2`. Enter copies the answer
-- Commands work: lock, sleep, restart, shut down, mute. Restart and shut down need Enter twice
+- Start with `!` to see everything unfold can do: clipboard, wallpaper, lock, sleep, restart, shut down, mute. `!w` and Enter is enough for the wallpaper. Typing the name without the `!` finds them too
+- The ones you can't take back need Enter twice
 - Start with `>` to run a shell command, like `> firefox`
-- `>wallpaper` opens the wallpaper switcher
 - App icons are from [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) if it's installed. Change `IconTheme` at the top of `shell.qml` to use another set
 - Your most opened apps get the biggest tiles. Scroll or keep pressing down for the rest
 
@@ -39,6 +39,16 @@ In a Lua config:
 In an older one:
 
     bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
+
+## Clipboard
+
+Needs `cliphist` and `wl-clipboard`. Type `!c` in the launcher and press Enter, or give it a key:
+
+    qs -p ~/Github/unfold ipc call launcher clipboard
+
+- Type to search. Enter copies it again, Delete forgets it, Escape goes back
+- It remembers the last 300 things, including pictures, until you use "Empty clipboard"
+- Passwords are left out if your password manager marks them, like KeePassXC does. Anything else you copy is saved, unencrypted, in `~/.cache/cliphist`
 
 ## Weather
 
@@ -122,7 +132,7 @@ Square corners, a 3px border and 8px gaps match the bar.
 - The desktop and the lock screen always show the same one
 - To use a different folder, set `wallpapers` in `Theme.qml`
 
-To change it, type `>wallpaper` in the launcher and press Enter. Then:
+To change it, type `!w` in the launcher and press Enter. Then:
 
 - Left and right change it as you go. Scrolling, or clicking a picture, works too
 - Up and down change the colours: yours, or six from the wallpaper. Distinct ones are easier to tell apart, close ones are truer to the picture
@@ -258,6 +268,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `NoticeCard.qml`: one notification. `Cover.qml`: album art
 - `Desktop.qml`, `Wifi.qml`, `Notices.qml`, `Media.qml`: Hyprland, Wi-Fi, notifications and players
 - `Effects.qml`, `Lyrics.qml`: Easy Effects and lrclib.net. `Curve.qml`, `Verses.qml`: the blocks that show them
+- `Clips.qml`, `ClipTile.qml`: what you've copied, and one row of it in the launcher
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
 - `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
 - `Levels.qml`, `Brightness.qml`, `Strip.qml`, `StripWindow.qml`: volume and brightness, the blocks that show them, and the window they're in

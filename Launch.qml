@@ -10,9 +10,16 @@ Singleton {
 
     // qs -p ~/Github/unfold ipc call launcher toggle
     signal toggled
+    // What to go straight to once it's open: "clips", or nothing
+    property string wants: ""
     IpcHandler {
         target: "launcher"
         function toggle(): void {
+            root.wants = "";
+            root.toggled();
+        }
+        function clipboard(): void {
+            root.wants = "clips";
             root.toggled();
         }
     }
@@ -48,12 +55,16 @@ Singleton {
             run: () => open(entry)
         };
     })
+    // "!" lists these on their own, in this order
     readonly property var commands: [
+        ["Clipboard", "clips", "yellow", "copy paste history", "clips"],
+        ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Lock", "lock", "orange", "screen", () => Locker.lock()],
         ["Sleep", "moon", "violet", "suspend", () => Locker.sleep()],
         ["Restart", "restart", "orange", "reboot", ["systemctl", "reboot"], true],
         ["Shut down", "power", "red", "power off shutdown", ["systemctl", "poweroff"], true],
-        ["Mute", "muted", "blue", "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]]
+        ["Mute", "muted", "blue", "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]],
+        ["Empty clipboard", "clear", "red", "clear history delete forget", () => Clips.empty(), true]
     ].map(([name, glyph, hue, words, command, confirm]) => ({
         key: "command:" + name,
         name, glyph, hue, words,
@@ -61,7 +72,9 @@ Singleton {
         seed: 0,
         // Things you can't take back need Enter twice
         confirm: confirm ?? false,
-        verb: "Enter to run",
+        // Some open inside the launcher instead
+        opens: typeof command === "string" ? command : "",
+        verb: typeof command === "string" ? "Enter to open" : "Enter to run",
         run: () => typeof command === "function" ? command() : Quickshell.execDetached(command)
     }))
     readonly property var everything: [...apps, ...commands]
@@ -84,6 +97,10 @@ Singleton {
     }
     function search(text: string): var {
         const query = text.trim().toLowerCase();
+        if (query.startsWith("!")) {
+            const rest = query.slice(1).trim();
+            return commands.map((item, i) => ({ item, i, score: rest === "" ? 0 : score(item, rest) })).filter(m => m.score >= 0).sort((a, b) => a.score - b.score || a.i - b.i).map(m => m.item);
+        }
         return everything.map(item => ({ item, score: score(item, query) })).filter(m => m.score >= 0).sort((a, b) => a.score - b.score || used(b.item) - used(a.item) || a.item.name.localeCompare(b.item.name)).map(m => m.item);
     }
 
@@ -107,15 +124,6 @@ Singleton {
         const query = text.trim();
         if (query.startsWith(">")) {
             const line = query.slice(1).trim();
-            // Not a real command. The launcher opens its switcher for this one.
-            if (line.length >= 5 && "wallpaper".startsWith(line.toLowerCase())) {
-                const any = Wallpapers.files.length > 0;
-                return {
-                    key: "special", name: "Wallpaper", icon: "", glyph: "picture", hue: "violet", opens: "wallpapers",
-                    verb: any ? "Enter to open" : "The folder's empty",
-                    run: () => {}
-                };
-            }
             return line === "" ? null : {
                 key: "special", name: line, icon: "", glyph: "terminal", hue: "green", verb: "Enter to run",
                 run: () => Quickshell.execDetached(["sh", "-c", line])
