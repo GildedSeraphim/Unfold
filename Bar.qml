@@ -52,9 +52,19 @@ PanelWindow {
         id: hover
     }
 
-    // Clicking anywhere else puts the launcher away
+    // Clicking anywhere else puts the launcher away.
+    // Hyprland ends any grab when a panel takes the keyboard, so this has to start
+    // after the launcher has the keyboard, or it shuts as soon as it opens.
+    readonly property bool pinnedMenu: menu.open && hover.pinned
+    property bool watching: false
+    onPinnedMenuChanged: if (!pinnedMenu) watching = false
+    Timer {
+        interval: 200
+        running: root.pinnedMenu && !root.watching
+        onTriggered: root.watching = true
+    }
     HyprlandFocusGrab {
-        active: menu.open && hover.pinned
+        active: root.watching
         windows: [root]
         onCleared: if (menu.open) menu.close()
     }
