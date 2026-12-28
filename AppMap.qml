@@ -72,11 +72,13 @@ Item {
     // An app keeps its colour for as long as it's running
     property var colors: ({})
     function colorOf(raw: string): color {
-        if (colors[raw])
-            return colors[raw];
-        const all = [Theme.violet, Theme.orange, Theme.blue, Theme.pink, Theme.green, Theme.yellow];
-        const inUse = shown.map(app => colors[app.raw]).filter(c => c);
-        return colors[raw] = all.sort((a, b) => inUse.filter(c => c === a).length - inUse.filter(c => c === b).length)[0];
+        // Kept by name, so they follow when the colours are changed
+        if (!colors[raw]) {
+            const all = ["violet", "orange", "blue", "pink", "green", "yellow"];
+            const inUse = shown.map(app => colors[app.raw]).filter(c => c);
+            colors[raw] = all.sort((a, b) => inUse.filter(c => c === a).length - inUse.filter(c => c === b).length)[0];
+        }
+        return Theme[colors[raw]];
     }
 
     // The app you've asked to close, waiting for a second click

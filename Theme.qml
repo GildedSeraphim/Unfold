@@ -15,12 +15,24 @@ Singleton {
 
     readonly property color ink: "#120C20"
     readonly property color paper: "#FFFFFF"
-    readonly property color yellow: "#FFD23F"
-    readonly property color pink: "#FF6B97"
-    readonly property color blue: "#58B4FF"
-    readonly property color violet: "#B08CFF"
-    readonly property color green: "#4FE0A0"
-    readonly property color orange: "#FF8F4A"
+    // Your six colours. The launcher's wallpaper switcher can use the wallpaper's instead.
+    readonly property var yours: ({
+            pink: "#FF6B97",
+            orange: "#FF8F4A",
+            yellow: "#FFD23F",
+            green: "#4FE0A0",
+            blue: "#58B4FF",
+            violet: "#B08CFF"
+        })
+    // The six in use, set by Hues.qml
+    property var picked: yours
+    property color pink: picked.pink
+    property color orange: picked.orange
+    property color yellow: picked.yellow
+    property color green: picked.green
+    property color blue: picked.blue
+    property color violet: picked.violet
+    // Only for warnings, so it never changes
     readonly property color red: "#FF5A5A"
 
     // How see-through the dark parts are
@@ -73,7 +85,10 @@ Singleton {
 
     // The same name always gets the same colour
     function colorFor(name: string): color {
-        const colors = [pink, orange, yellow, green, blue, violet];
+        return root[hueFor(name)];
+    }
+    function hueFor(name: string): string {
+        const colors = ["pink", "orange", "yellow", "green", "blue", "violet"];
         let at = 0;
         for (const c of name)
             at = (at * 31 + c.charCodeAt(0)) % 9973;
@@ -95,6 +110,16 @@ Singleton {
     readonly property list<real> outCurve: [0.2, 0.9, 0.3, 1, 1, 1]
     readonly property list<real> swingCurve: [0.2, 1.25, 0.35, 1, 1, 1]
     readonly property list<real> inCurve: [0.5, 0, 0.9, 0.5, 1, 1]
+
+    // They fade from one set to the next, but not while starting up
+    property bool fading: false
+    component Fade: ColorAnimation { duration: 500 * root.pace; easing.type: Easing.InOutQuad }
+    Behavior on pink { enabled: root.fading; Fade {} }
+    Behavior on orange { enabled: root.fading; Fade {} }
+    Behavior on yellow { enabled: root.fading; Fade {} }
+    Behavior on green { enabled: root.fading; Fade {} }
+    Behavior on blue { enabled: root.fading; Fade {} }
+    Behavior on violet { enabled: root.fading; Fade {} }
 
     FontLoader {
         id: regular

@@ -6,6 +6,8 @@ import QtQuick
 //
 //     qs -p ~/Github/unfold/preview.qml
 ShellRoot {
+    Component.onCompleted: Hues.wake()
+
     FloatingWindow {
         id: window
 

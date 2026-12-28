@@ -1,6 +1,9 @@
 import Quickshell
+import QtQuick
 
 ShellRoot {
+    Component.onCompleted: Hues.wake()
+
     Lock {}
 
     // Left alone if there are no pictures, so another shell's wallpaper can show

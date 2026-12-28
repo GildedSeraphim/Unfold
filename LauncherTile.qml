@@ -43,6 +43,7 @@ Section {
     // Choosing a wallpaper. It changes as you go, so this remembers which one to put back.
     property bool picking: false
     property string before: ""
+    property string colorsBefore: ""
     // Pictures open in a wave, but ones that turn up later come straight in
     property bool browsed: false
     // The one that's up is wide, and the rest share what's left of ten steps
@@ -62,6 +63,7 @@ Section {
         if (Wallpapers.files.length === 0)
             return;
         before = Wallpapers.picture;
+        colorsBefore = Hues.way;
         browsed = false;
         picking = true;
     }
@@ -71,6 +73,7 @@ Section {
     }
     function putBack(): void {
         Wallpapers.use(before);
+        Hues.use(colorsBefore);
         close();
     }
 
@@ -260,6 +263,12 @@ Section {
                     case Qt.Key_Right:
                         root.browse(1);
                         break;
+                    case Qt.Key_Up:
+                        Hues.step(-1);
+                        break;
+                    case Qt.Key_Down:
+                        Hues.step(1);
+                        break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
                         root.close();
@@ -356,7 +365,7 @@ Section {
         }
         // The answer to a sum, or a shell command
         Tile {
-            modelData: root.special ?? { key: "special", name: "", icon: "", glyph: "calculator", color: Theme.yellow, verb: "" }
+            modelData: root.special ?? { key: "special", name: "", icon: "", glyph: "calculator", hue: "yellow", verb: "" }
         }
 
         Repeater {
@@ -378,15 +387,72 @@ Section {
                 }
             }
         }
+        // Which colours to use. Up and down move between them.
+        Repeater {
+            model: Hues.ways
+
+            Block {
+                id: choice
+                required property int index
+                required property string modelData
+                readonly property var six: Hues.colors(modelData)
+
+                section: root
+                held: !root.picking
+                hinge: "left"
+                step: 5 + index
+                x: index * 160
+                y: 288
+                width: 152
+                height: 88
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theme.smoke
+                }
+                Label {
+                    x: 12
+                    height: 48
+                    verticalAlignment: Text.AlignVCenter
+                    text: ({ yours: "Yours", distinct: "Distinct", close: "Close" })[choice.modelData]
+                }
+                Repeater {
+                    model: Hues.names
+                    Rectangle {
+                        required property int index
+                        required property string modelData
+                        readonly property real start: Math.round(index * choice.width / 6)
+                        x: start
+                        y: 48
+                        width: Math.round((index + 1) * choice.width / 6) - start
+                        height: Theme.tile
+                        color: choice.six[modelData]
+                        Behavior on color { ColorAnimation { duration: 300 * Theme.pace } }
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: Hues.way === choice.modelData
+                    color: "transparent"
+                    border.width: Theme.stroke
+                    border.color: Theme.paper
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Hues.use(choice.modelData)
+                }
+            }
+        }
         Key {
-            step: 5
+            step: 7
             width: Theme.tile
             color: Theme.violet
             glyph: "previous"
             onPressed: root.browse(-1)
         }
         Key {
-            step: 6
+            step: 8
             x: 48
             width: Theme.tile
             color: Theme.violet
@@ -394,7 +460,7 @@ Section {
             onPressed: root.browse(1)
         }
         Key {
-            step: 7
+            step: 9
             x: 96
             width: 184
             color: Theme.green
@@ -403,7 +469,7 @@ Section {
             onPressed: root.close()
         }
         Key {
-            step: 8
+            step: 10
             x: 288
             width: 184
             ink: Theme.paper
@@ -426,7 +492,7 @@ Section {
         section: root
         held: !root.picking
         hinge: "left"
-        y: 288
+        y: 384
         height: Theme.tile
 
         Rectangle {

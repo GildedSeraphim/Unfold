@@ -49,13 +49,13 @@ Block {
 
             Rectangle {
                 anchors.fill: parent
-                color: root.big ? root.item.color : Theme.smoke
+                color: root.big ? Theme[root.item.hue] : Theme.smoke
                 Behavior on color { ColorAnimation { duration: 160 * Theme.pace } }
             }
             Rectangle {
                 width: Theme.tile
                 height: Theme.tile
-                color: root.item.color
+                color: Theme[root.item.hue]
             }
             Item {
                 id: badge

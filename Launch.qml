@@ -40,7 +40,8 @@ Singleton {
             name: entry.name,
             icon: Quickshell.iconPath(entry.icon, true),
             glyph: "",
-            color: Theme.colorFor(entry.name),
+            // By name, so a change of colours doesn't rebuild the whole list
+            hue: Theme.hueFor(entry.name),
             words: [entry.genericName, ...entry.keywords].join(" ").toLowerCase(),
             seed: rank < 0 ? 0 : (everyday.length - rank) / 100,
             verb: "Enter to open",
@@ -48,14 +49,14 @@ Singleton {
         };
     })
     readonly property var commands: [
-        ["Lock", "lock", Theme.orange, "screen", () => Locker.lock()],
-        ["Sleep", "moon", Theme.violet, "suspend", () => Locker.sleep()],
-        ["Restart", "restart", Theme.orange, "reboot", ["systemctl", "reboot"], true],
-        ["Shut down", "power", Theme.red, "power off shutdown", ["systemctl", "poweroff"], true],
-        ["Mute", "muted", Theme.blue, "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]]
-    ].map(([name, glyph, color, words, command, confirm]) => ({
+        ["Lock", "lock", "orange", "screen", () => Locker.lock()],
+        ["Sleep", "moon", "violet", "suspend", () => Locker.sleep()],
+        ["Restart", "restart", "orange", "reboot", ["systemctl", "reboot"], true],
+        ["Shut down", "power", "red", "power off shutdown", ["systemctl", "poweroff"], true],
+        ["Mute", "muted", "blue", "sound volume unmute", ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]]
+    ].map(([name, glyph, hue, words, command, confirm]) => ({
         key: "command:" + name,
-        name, glyph, color, words,
+        name, glyph, hue, words,
         icon: "",
         seed: 0,
         // Things you can't take back need Enter twice
@@ -110,19 +111,19 @@ Singleton {
             if (line.length >= 5 && "wallpaper".startsWith(line.toLowerCase())) {
                 const any = Wallpapers.files.length > 0;
                 return {
-                    key: "special", name: "Wallpaper", icon: "", glyph: "picture", color: Theme.violet, opens: "wallpapers",
+                    key: "special", name: "Wallpaper", icon: "", glyph: "picture", hue: "violet", opens: "wallpapers",
                     verb: any ? "Enter to open" : "The folder's empty",
                     run: () => {}
                 };
             }
             return line === "" ? null : {
-                key: "special", name: line, icon: "", glyph: "terminal", color: Theme.green, verb: "Enter to run",
+                key: "special", name: line, icon: "", glyph: "terminal", hue: "green", verb: "Enter to run",
                 run: () => Quickshell.execDetached(["sh", "-c", line])
             };
         }
         const answer = sum(query);
         return answer === null ? null : {
-            key: "special", name: answer, icon: "", glyph: "calculator", color: Theme.yellow, verb: "Enter to copy",
+            key: "special", name: answer, icon: "", glyph: "calculator", hue: "yellow", verb: "Enter to copy",
             run: () => Quickshell.clipboardText = answer
         };
     }

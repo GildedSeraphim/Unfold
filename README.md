@@ -109,7 +109,9 @@ Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), versi
 To change it, type `>wallpaper` in the launcher and press Enter. Then:
 
 - Left and right change it as you go. Scrolling, or clicking a picture, works too
-- Enter keeps it. Escape puts back the one you had
+- Up and down change the colours: yours, or six from the wallpaper. Distinct ones are easier to tell apart, close ones are truer to the picture
+- Enter keeps it. Escape puts back what you had
+- Wallpaper colours never include red, because that's for warnings
 
 Or from a terminal:
 
@@ -196,6 +198,7 @@ If the lock screen has crashed, that won't work, because Hyprland stays locked o
 ## Files
 
 - `Theme.qml`: colours, sizes and timings
+- `Hues.qml`: picks colours from the wallpaper
 - `Section.qml`: a tile plus the things that unfold from it
 - `Block.qml`: one square, hinged on one edge
 - `Level.qml`: a draggable meter
