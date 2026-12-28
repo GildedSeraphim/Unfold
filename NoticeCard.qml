@@ -14,6 +14,13 @@ Block {
     readonly property var buttons: [...(notice?.actions ?? [])].filter(a => a.identifier !== "default" && a.text).slice(0, 2)
     readonly property bool leaving: going.running
 
+    readonly property string icon: Notices.icon(notice)
+    // Someone's face, a screenshot, a cover. Most don't have one.
+    readonly property string photo: Notices.photo(notice)
+    readonly property bool pictured: photo !== "" && picture.status !== Image.Error
+    // The words stop short of it
+    readonly property int textEnd: width - (pictured ? picture.width : 0)
+
     hinge: "right"
     width: 344
     height: buttons.length > 0 ? 136 : 88
@@ -83,20 +90,38 @@ Block {
         anchors.fill: parent
         color: Theme.smoke
     }
-    Rectangle {
-        anchors.fill: parent
-        visible: root.urgent
-        color: "transparent"
-        border.width: Theme.stroke
-        border.color: root.accent
+    Image {
+        id: picture
+        x: root.width - width
+        width: 88
+        height: 88
+        visible: root.pictured
+        source: root.photo
+        sourceSize: Qt.size(176, 176)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        mipmap: true
     }
+    // The app
     Rectangle {
         width: Theme.tile
         height: Theme.tile
         color: root.accent
 
+        Image {
+            id: logo
+            anchors.centerIn: parent
+            width: 26
+            height: 26
+            source: root.icon
+            sourceSize: Qt.size(64, 64)
+            asynchronous: true
+            mipmap: true
+        }
+        // For apps with no icon
         Label {
             anchors.centerIn: parent
+            visible: logo.status !== Image.Ready && logo.status !== Image.Loading
             text: root.app.charAt(0).toUpperCase()
             color: Theme.ink
             font.pixelSize: 20
@@ -105,7 +130,7 @@ Block {
     }
     Label {
         x: 50
-        width: parent.width - x - 60
+        width: root.textEnd - x - 60
         height: Theme.tile
         verticalAlignment: Text.AlignVCenter
         text: Notices.plain(root.notice?.summary ?? "") || root.app
@@ -113,8 +138,7 @@ Block {
         elide: Text.ElideRight
     }
     Label {
-        anchors.right: parent.right
-        anchors.rightMargin: 12
+        x: root.textEnd - width - 12
         height: Theme.tile
         verticalAlignment: Text.AlignVCenter
         text: Notices.age(root.notice)
@@ -124,13 +148,20 @@ Block {
     Label {
         x: 50
         y: 42
-        width: parent.width - x - 14
+        width: root.textEnd - x - 14
         text: Notices.plain(root.notice?.body ?? "") || root.app
         font.pixelSize: 15
         lineHeight: 0.95
         wrapMode: Text.Wrap
         maximumLineCount: 2
         elide: Text.ElideRight
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: root.urgent
+        color: "transparent"
+        border.width: Theme.stroke
+        border.color: root.accent
     }
     MouseArea {
         anchors.fill: parent
@@ -141,7 +172,7 @@ Block {
 
     Row {
         x: 50
-        y: 90
+        y: 92
         spacing: Theme.gap
         Repeater {
             model: root.buttons

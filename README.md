@@ -158,6 +158,8 @@ Only one shell can receive these at a time. If another one is running, unfold wa
     UNFOLD_NOTIFY=0 qs -p ~/Github/unfold
 
 - Click a card to open it, right click to dismiss it
+- Each shows the app's icon, and the picture it came with if there is one
+- Scroll the list to see older ones. The strip under the bell shows how far down you are
 - Click the bell for quiet mode. Urgent ones still come through
 
 ## Power

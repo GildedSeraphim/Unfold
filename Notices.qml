@@ -33,6 +33,34 @@ Singleton {
         return text.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
     }
 
+    // A file, or the name of an icon. Empty if there's no such icon.
+    function iconUrl(name: string): string {
+        if (name.startsWith("file:"))
+            return name;
+        return name === "" ? "" : name.startsWith("/") ? Wallpapers.url(name) : Quickshell.iconPath(name, true);
+    }
+    // The picture it came with, like a face or a screenshot
+    function photo(notice: var): string {
+        const image = notice?.image ?? "";
+        const named = "image://icon/";
+        if (!image.startsWith(named))
+            return image;
+        // Quickshell files these under icons, but only the ones with a whole path are pictures
+        const path = image.slice(named.length);
+        return path.startsWith("/") ? Wallpapers.url(path) : "";
+    }
+    // The app's own icon: the one it sent, or the one in your launcher
+    function icon(notice: var): string {
+        if (!notice)
+            return "";
+        const sent = iconUrl(notice.appIcon ?? "");
+        // Some send the picture as the icon too. Once is enough.
+        if (sent !== "" && sent !== photo(notice))
+            return sent;
+        const app = (notice.desktopEntry ? DesktopEntries.byId(notice.desktopEntry) : null) ?? (notice.appName ? DesktopEntries.heuristicLookup(notice.appName) : null);
+        return iconUrl(app?.icon ?? "");
+    }
+
     // How long it stays out, in ms. Urgent ones wait for you.
     function stay(notice: var): int {
         if (notice.urgency === NotificationUrgency.Critical)
@@ -61,6 +89,7 @@ Singleton {
             keepOnReload: true
             actionsSupported: true
             persistenceSupported: true
+            imageSupported: true
 
             onNotification: notice => {
                 notice.tracked = true;
