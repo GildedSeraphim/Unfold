@@ -160,6 +160,13 @@ Blocks for your folder, the branch (green when clean, yellow with how many files
 
 Delete that file to go back to the one you had.
 
+## Discord
+
+With [Vencord](https://vencord.dev) or Vesktop, unfold puts a matching theme in its themes folder and keeps the colours up to date. Turn it on in Discord's settings, under Vencord, Themes.
+
+- It's built on [system24](https://github.com/refact0r/system24) and [midnight](https://github.com/refact0r/midnight-discord), which Discord downloads when it starts
+- To change something, edit `extras/discord/unfold.theme.css` and restart unfold. The copy in the themes folder gets written over
+
 ## Volume and brightness keys
 
 - Blocks fold out from the right of the screen when either one changes, whatever changed it, and go away by themselves
@@ -172,6 +179,8 @@ Delete that file to go back to the one you had.
 - Put pictures in the `Wallpaper` folder. Git ignores it, so they stay on your computer
 - The desktop and the lock screen always show the same one
 - To use a different folder, set `wallpapers` in `Theme.qml`
+- Videos work too: mp4, webm, mkv, mov and gif. They need `ffmpeg`, `qt6-multimedia` and `qt6-multimedia-ffmpeg`, and never make a sound
+- A video plays all the time when you're plugged in. On battery, it only plays while there are no windows on the workspace. It holds still behind anything fullscreen, on the lock screen, and in power saver mode
 
 To change it, type `!w` in the launcher and press Enter. Then:
 
@@ -299,7 +308,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 
 - `Theme.qml`: colours, sizes and timings
 - `Hues.qml`: picks colours from the wallpaper
-- `Borders.qml`: tells Hyprland the colours for window borders, and kitty the ones for its cursor
+- `Borders.qml`: tells Hyprland the colours for window borders, kitty the ones for its cursor, and fills in the Discord theme
 - `Section.qml`: a tile plus the things that unfold from it
 - `Block.qml`: one square, hinged on one edge
 - `Level.qml`: a draggable meter
@@ -314,7 +323,7 @@ If all else fails, `loginctl terminate-user $USER` always gets you out, but clos
 - `TrayTile.qml`: one app in the background, above the notifications
 - `Clips.qml`, `ClipTile.qml`: what you've copied, and one row of it in the launcher
 - `Launch.qml`, `LauncherTile.qml`, `AppTile.qml`, `PictureTile.qml`: what the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher
-- `Wallpapers.qml`, `Wallpaper.qml`, `Backdrop.qml`: which picture is up, drawing it, and the window it's in
+- `Wallpapers.qml`, `Wallpaper.qml`, `Film.qml`, `Backdrop.qml`: which wallpaper is up, drawing it, playing it if it's a video, and the window it's in
 - `Levels.qml`, `Brightness.qml`, `Strip.qml`, `StripWindow.qml`: volume and brightness, the blocks that show them, and the window they're in
 - `Icon.qml`, `LiveIcon.qml`: the icons, and the ones that change with a level
 - `Weather.qml`, `WeatherTile.qml`, `DayTile.qml`, `Sky.qml`: the forecast, its section, one day, and the pixel sky

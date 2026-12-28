@@ -78,7 +78,7 @@ Item {
     }
     Image {
         anchors.fill: parent
-        source: Wallpapers.url(root.picture)
+        source: Wallpapers.look(root.picture)
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: 2880
         asynchronous: true

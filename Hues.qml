@@ -61,7 +61,7 @@ Singleton {
 
     // 256 colours, each standing for the same amount of the picture
     ColorQuantizer {
-        source: Wallpapers.url(Wallpapers.picture)
+        source: Wallpapers.look(Wallpapers.picture)
         depth: 8
         rescaleSize: 128
         onColorsChanged: {

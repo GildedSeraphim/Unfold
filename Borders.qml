@@ -5,7 +5,7 @@ import Quickshell.Io
 import QtQuick
 
 // Gives Hyprland the colours for window borders, so they match the workspaces in the bar,
-// and kitty the ones for its tabs and cursor.
+// kitty the ones for its tabs and cursor, and Discord a whole theme if it has Vencord.
 // It writes them down and asks Hyprland to look again. config/unfold.lua over there does the rest,
 // which means the borders are right from login, and switching workspace never waits for this.
 Singleton {
@@ -56,6 +56,25 @@ Singleton {
     // Waits until you've stopped flicking through colours
     onWantedChanged: settling.restart()
     onKittyWantedChanged: settling.restart()
+
+    // Fills the colours into the theme and puts it where Vencord looks, which reloads it by itself.
+    // Does nothing if you don't have Vencord or Vesktop.
+    function dress(): void {
+        const c = Theme.picked;
+        const names = ["pink", "orange", "yellow", "green", "blue", "violet"];
+        dressing.command = ["sh", "-c", `
+            theme="$1"; swaps="$2"
+            for app in Vencord vesktop; do
+                dir="\${XDG_CONFIG_HOME:-$HOME/.config}/$app/themes"
+                [ -d "$dir" ] || continue
+                sed "$swaps" "$theme" > "$dir/.unfold.part" || continue
+                if cmp -s "$dir/.unfold.part" "$dir/unfold.theme.css"; then rm "$dir/.unfold.part"; else mv "$dir/.unfold.part" "$dir/unfold.theme.css"; fi
+            done`, "sh", Quickshell.shellPath("extras/discord/unfold.theme.css"), names.map(name => `s/--unfold-${name}: #[0-9A-Fa-f]*;/--unfold-${name}: ${c[name]};/`).join(";")];
+        dressing.running = true;
+    }
+    Process {
+        id: dressing
+    }
     Timer {
         id: settling
         interval: 700
@@ -68,6 +87,7 @@ Singleton {
                 root.kittyWritten = root.kittyWanted;
                 kittyStore.setText(root.kittyWanted);
             }
+            root.dress();
         }
     }
     Process {

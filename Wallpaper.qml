@@ -6,6 +6,8 @@ Item {
 
     // The picture to show, as a url
     property string source: ""
+    // Whether a video may run just now
+    property bool playing: true
 
     // Three tiles of the bar's grid
     readonly property int block: 3 * (Theme.tile + Theme.gap)
@@ -51,6 +53,18 @@ Item {
     }
 
     Picture { source: root.up }
+    // The video goes over its own first frame, so you can't see the join.
+    // On its own like this, everything else still works without Qt's video support.
+    Loader {
+        id: film
+        readonly property string file: Wallpapers.film(root.up)
+        anchors.fill: parent
+        active: file !== ""
+        source: "Film.qml"
+        onStatusChanged: if (status === Loader.Error) console.warn("Video wallpapers need qt6-multimedia and qt6-multimedia-ffmpeg")
+        Binding { target: film.item; property: "file"; value: film.file; when: film.status === Loader.Ready }
+        Binding { target: film.item; property: "playing"; value: root.playing; when: film.status === Loader.Ready }
+    }
     // Loads out of sight, so the blocks have something to show from the start
     Picture {
         id: next

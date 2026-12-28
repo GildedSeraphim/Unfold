@@ -1,0 +1,223 @@
+/**
+ * @name unfold
+ * @description Square tiles in your wallpaper's colours, to match the unfold shell. Built on system24 and midnight by refact0r.
+ * @author Craig
+ * @version 1.0.0
+ * @source https://github.com/ItsXyzzy/Unfold
+*/
+
+/* unfold copies this into Vencord's themes folder with the colours below filled in, every time they
+   change. So edit the one in extras/discord, not the copy. */
+
+/* These two do the hard part, and keep up when Discord changes. Square corners, separate panels. */
+@import url('https://refact0r.github.io/system24/build/system24.css');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;1,500;1,700&display=swap');
+
+:root {
+    /* Filled in by unfold */
+    --unfold-pink: #FF6B97;
+    --unfold-orange: #FF8F4A;
+    --unfold-yellow: #FFD23F;
+    --unfold-green: #4FE0A0;
+    --unfold-blue: #58B4FF;
+    --unfold-violet: #B08CFF;
+
+    --colors: on;
+
+    /* Text, from on top of a colour down to barely there */
+    --text-0: #120C20;
+    --text-1: #FFFFFF;
+    --text-2: #FFFFFF;
+    --text-3: #EFEAF8;
+    --text-4: #A79EC0;
+    --text-5: #8A80A6;
+
+    /* Dark parts, lightest first. 4 is the tiles and 3 is what's between them. */
+    --bg-1: #3A2F56;
+    --bg-2: #2B2145;
+    --bg-3: #120C20;
+    --bg-4: #1C1530;
+    --hover: #2B2145;
+    --active: #3A2F56;
+    --active-2: #3A2F56;
+    --message-hover: #251C3C;
+
+    /* These follow the wallpaper */
+    --accent-1: var(--unfold-blue);
+    --accent-2: var(--unfold-violet);
+    --accent-3: var(--unfold-violet);
+    --accent-4: color-mix(in srgb, var(--unfold-violet), white 20%);
+    --accent-5: color-mix(in srgb, var(--unfold-violet), black 15%);
+    --mention: color-mix(in srgb, var(--unfold-yellow), transparent 87%);
+    --mention-hover: color-mix(in srgb, var(--unfold-yellow), transparent 80%);
+    --reply: color-mix(in srgb, var(--unfold-violet), transparent 87%);
+    --reply-hover: color-mix(in srgb, var(--unfold-violet), transparent 80%);
+
+    /* These don't, so they always mean the same thing. Red is for muted, busy and errors. */
+    --accent-new: var(--red-2);
+    --online: #4FE0A0;
+    --idle: #FFD23F;
+    --dnd: #FF5A5A;
+    --streaming: #B08CFF;
+    --offline: #8A80A6;
+
+    --border-light: #2B2145;
+    --border: #3A2F56;
+    --border-hover: #3A2F56;
+    --button-border: transparent;
+
+    --red-1: #FF8585;
+    --red-2: #FF5A5A;
+    --red-3: #FF5A5A;
+    --red-4: #FF7575;
+    --red-5: #E04A4A;
+    --green-1: #4FE0A0;
+    --green-2: #4FE0A0;
+    --green-3: #4FE0A0;
+    --green-4: #7AEBBA;
+    --green-5: #3FC488;
+    --blue-1: #58B4FF;
+    --blue-2: #58B4FF;
+    --blue-3: #58B4FF;
+    --blue-4: #82C7FF;
+    --blue-5: #459BE0;
+    --yellow-1: #FFD23F;
+    --yellow-2: #FFD23F;
+    --yellow-3: #FFD23F;
+    --yellow-4: #FFDE73;
+    --yellow-5: #E0B832;
+    --purple-1: #B08CFF;
+    --purple-2: #B08CFF;
+    --purple-3: #B08CFF;
+    --purple-4: #C5A9FF;
+    --purple-5: #9A78E6;
+}
+
+body {
+    --font: 'Barlow';
+    --code-font: 'JetBrains Mono';
+    font-weight: 500;
+    letter-spacing: normal;
+
+    /* The bar's gap. Panels are solid tiles, so they don't need an edge. */
+    --gap: 8px;
+    --border-thickness: 0px;
+    --divider-thickness: 3px;
+    --custom-guild-list-padding: 8px;
+
+    /* Nothing slides about when you point at it */
+    --animations: off;
+
+    --top-bar-height: var(--gap);
+    --top-bar-button-position: titlebar;
+    --custom-window-controls: off;
+    --custom-dms-icon: off;
+    --small-user-panel: on;
+
+    --unrounding: on;
+    --round-pfp: off;
+    --panel-labels: off;
+    --ascii-titles: off;
+    --ascii-loader: off;
+    --custom-spotify-bar: off;
+}
+
+/* From here on, Discord's names are matched by how they start. The ends change with every update. */
+
+/* What fills with colour gets dark writing on it */
+body,
+.theme-dark.theme-dark.theme-dark {
+    --reaction-background-reacted-default: var(--unfold-violet);
+    --reaction-background-reacted-hover: var(--accent-4);
+    --reaction-border-reacted-default: transparent;
+    --reaction-text-reacted-default: var(--text-0);
+    --badge-notification-background: var(--unfold-pink);
+    --mention-background: var(--unfold-yellow);
+    --mention-foreground: var(--text-0);
+}
+
+/* The channel or person you're on */
+[class*='modeSelected_'] > [class*='link_'],
+[class*='interactiveSelected_'] {
+    background: var(--unfold-violet) !important;
+}
+[class*='modeSelected_'] > [class*='link_'] :is([class*='name_'], [class*='icon_'], [class*='children_'] *),
+[class*='interactiveSelected_'] :is([class*='name_'], [class*='subText_'], [class*='activity'], [class*='closeButton_'], [class*='text_']) {
+    color: var(--text-0) !important;
+}
+
+/* Unread ones: a small square on the right, instead of a pill on the left */
+[class*='modeUnread'] > [class^='unread_'],
+[class*='modeUnread'] [class^='unread_'] {
+    left: auto !important;
+    right: 10px !important;
+    top: 50% !important;
+    width: 8px !important;
+    height: 8px !important;
+    margin: -4px 0 0 !important;
+    background: var(--unfold-yellow) !important;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Servers: a coloured edge for the one you're on. The first is your messages. */
+[data-list-item-id^='guildsnav___'][class*='selected_'] {
+    outline: 3px solid var(--unfold-violet);
+    outline-offset: 0;
+}
+[data-list-item-id^='guildsnav___'][class*='selected_'][data-list-item-id$='home'] {
+    background: var(--unfold-violet);
+    color: var(--text-0);
+}
+
+/* Messages that mention you, or that you're answering */
+[class*='mentioned_']::before {
+    background: var(--unfold-yellow) !important;
+}
+[class*='replying_']::before {
+    background: var(--unfold-violet) !important;
+}
+[class*='mentioned_']::before,
+[class*='replying_']::before {
+    left: 0 !important;
+    top: 0 !important;
+    width: 3px !important;
+    height: 100% !important;
+}
+
+/* The line above new messages */
+[class*='divider_'][class*='isUnread_'] {
+    border-color: var(--unfold-pink) !important;
+}
+[class*='divider_'] [class*='unreadPill_'] {
+    background: var(--unfold-pink) !important;
+    color: var(--text-0) !important;
+}
+[class*='divider_'] [class*='unreadPillCap_'] {
+    display: none;
+}
+
+/* Where you type */
+[class*='channelTextArea_'] {
+    background: var(--bg-2) !important;
+    border: 0 !important;
+}
+[class*='channelTextArea_']:focus-within {
+    box-shadow: inset 0 0 0 3px var(--unfold-violet) !important;
+}
+
+/* Code */
+code {
+    background: var(--bg-3) !important;
+    border: 0 !important;
+}
+
+/* The online squares, in the same colours as everything else that's on, away or busy */
+[class*='wrapper_'],
+[class*='container_'] {
+    --online-2: var(--online) !important;
+    --idle-2: var(--idle) !important;
+    --dnd-2: var(--dnd) !important;
+    --offline-2: var(--offline) !important;
+    --streaming-2: var(--streaming) !important;
+}

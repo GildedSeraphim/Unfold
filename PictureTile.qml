@@ -51,9 +51,21 @@ Block {
                 height: root.height
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(width * 2, height * 2)
-                source: Wallpapers.url(root.path)
+                source: Wallpapers.look(root.path)
                 asynchronous: true
                 mipmap: true
+            }
+            // It moves
+            Rectangle {
+                width: Theme.tile
+                height: Theme.tile
+                visible: Wallpapers.moves(root.path)
+                color: Theme.violet
+                Icon {
+                    anchors.centerIn: parent
+                    name: "play"
+                    color: Theme.ink
+                }
             }
             Rectangle {
                 anchors.fill: parent
