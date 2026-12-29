@@ -45,7 +45,7 @@ There's also:
 - **Notifications**, tray apps and a password prompt
 - **Screenshots** and screen recording
 - **Live wallpapers**, and colours picked from whichever one is up
-- **Matching looks** for kitty, fish, fastfetch, Discord and your window borders
+- **Matching looks** for kitty, fish, fastfetch, Discord, Thunar and your window borders
 
 ## Getting around
 
@@ -68,7 +68,7 @@ Type these in the launcher. The first letter or two is enough:
 - **[Setup](guide/setup.md)**: starting it, keys, optional packages, and what goes online
 - **[Using it](guide/using.md)**: every tile, and what you can click, scroll and drag
 - **[Lock screen](guide/lock-screen.md)**: trying it safely, and getting back in if it breaks
-- **[Matching looks](guide/looks.md)**: window borders, kitty, fish, fastfetch and Discord
+- **[Matching looks](guide/looks.md)**: window borders, kitty, fish, fastfetch, Discord and Thunar
 - **[How it's built](guide/files.md)**: what each file does
 
 unfold is new, and it's only been used on one laptop so far. If something's off on yours, [open an issue](https://github.com/ItsXyzzy/Unfold/issues).

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Fills in the colours. unfold runs this whenever they change.
+#   dress pink orange yellow green blue violet      like FF6B97, without the #
+# The icons are only made if setup has been run.
+[ $# -eq 6 ] || exit 1
+here=$(dirname "$(readlink -f "$0")")
+state="${XDG_STATE_HOME:-$HOME/.local/state}/unfold"
+icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/unfold"
+
+mkdir -p "$state"
+cat > "$state/gtk.css" <<END
+/* Written by unfold. Changes here won't last. */
+@define-color pink #$1;
+@define-color orange #$2;
+@define-color yellow #$3;
+@define-color green #$4;
+@define-color blue #$5;
+@define-color violet #$6;
+END
+
+[ -d "$icons" ] || exit 0
+[ "$(cat "$icons/colours" 2>/dev/null)" = "$*" ] && [ ! "$here/icons" -nt "$icons/colours" ] && exit 0
+cd "$here/icons" || exit 1
+for folder in places mimetypes devices; do
+    mkdir -p "$icons/$folder"
+    for file in "$folder"/*.svg; do
+        sed "s/{pink}/#$1/g; s/{orange}/#$2/g; s/{yellow}/#$3/g; s/{green}/#$4/g; s/{blue}/#$5/g; s/{violet}/#$6/g" "$file" > "$icons/$file"
+    done
+done
+cp index.theme "$icons/index.theme"
+echo "$*" > "$icons/colours"
+# So apps that are open notice
+touch "$icons"

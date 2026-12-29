@@ -5,7 +5,8 @@ import Quickshell.Io
 import QtQuick
 
 // Gives Hyprland the colours for window borders, so they match the workspaces in the bar,
-// kitty the ones for its tabs and cursor, and Discord a whole theme if it has Vencord.
+// kitty the ones for its tabs and cursor, Discord a whole theme if it has Vencord, and Thunar
+// its own if you've asked for it.
 // It writes them down and asks Hyprland to look again. config/unfold.lua over there does the rest,
 // which means the borders are right from login, and switching workspace never waits for this.
 Singleton {
@@ -75,6 +76,15 @@ Singleton {
     Process {
         id: dressing
     }
+    // Thunar's colours and folders. The folders are only made if extras/thunar/setup has been run.
+    function paint(): void {
+        const c = Theme.picked;
+        painting.command = [Quickshell.shellPath("extras/thunar/dress"), ...["pink", "orange", "yellow", "green", "blue", "violet"].map(name => c[name].replace("#", "").toUpperCase())];
+        painting.running = true;
+    }
+    Process {
+        id: painting
+    }
     Timer {
         id: settling
         interval: 700
@@ -88,6 +98,7 @@ Singleton {
                 kittyStore.setText(root.kittyWanted);
             }
             root.dress();
+            root.paint();
         }
     }
     Process {

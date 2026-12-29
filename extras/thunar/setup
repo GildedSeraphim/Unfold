@@ -1,0 +1,51 @@
+#!/bin/sh
+# Styles Thunar to match unfold.
+#   setup           put it on
+#   setup undo      take it off, and go back to the icons you had
+here=$(dirname "$(readlink -f "$0")")
+config="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/unfold"
+line='@import url("unfold.css");'
+look="org.gnome.desktop.interface"
+
+if [ "$1" = undo ]; then
+    if [ -f "$config/gtk.css" ]; then
+        grep -vxF "$line" "$config/gtk.css" > "$state/gtk.tmp"
+        cat "$state/gtk.tmp" > "$config/gtk.css"
+        rm "$state/gtk.tmp"
+    fi
+    [ -L "$config/unfold.css" ] && rm "$config/unfold.css"
+    [ -f "$state/icons-before" ] && gsettings set $look icon-theme "$(cat "$state/icons-before")" && rm "$state/icons-before"
+    thunar -q 2>/dev/null
+    echo "Done. Thunar's back how it was."
+    exit
+fi
+
+mkdir -p "$config" "$state" "$data/icons/unfold" "$data/fonts/unfold"
+cp "$here"/../../fonts/Barlow-*.ttf "$data/fonts/unfold/"
+command -v fc-cache >/dev/null && fc-cache "$data/fonts/unfold"
+
+# The colours unfold's using now, or its own if it hasn't run yet
+now=$(sed -n 's/^@define-color .* #\([0-9A-Fa-f]*\);$/\1/p' "$state/gtk.css" 2>/dev/null)
+"$here/dress" ${now:-FF6B97 FF8F4A FFD23F 4FE0A0 58B4FF B08CFF}
+
+ln -sf "$here/unfold.css" "$config/unfold.css"
+# Imports only count at the top, so it goes after the last one that's there
+touch "$config/gtk.css"
+if ! grep -qxF "$line" "$config/gtk.css"; then
+    if ! { awk -v line="$line" '{ all[NR] = $0 } /^@import/ { last = NR } END { if (!last) print line; for (i = 1; i <= NR; i++) { print all[i]; if (i == last) print line } }' "$config/gtk.css" > "$state/gtk.tmp" && cat "$state/gtk.tmp" > "$config/gtk.css"; }; then
+        echo "Couldn't write to $config/gtk.css. Add this to it yourself: $line"
+    fi
+    rm -f "$state/gtk.tmp"
+fi
+
+if command -v gsettings >/dev/null; then
+    before=$(gsettings get $look icon-theme | tr -d "'")
+    [ "$before" = unfold ] || echo "$before" > "$state/icons-before"
+    gsettings set $look icon-theme unfold
+else
+    echo "Couldn't find gsettings. Pick the icons called unfold in your GTK settings."
+fi
+thunar -q 2>/dev/null
+echo "Done. Open Thunar to see it. To go back: $here/setup undo"

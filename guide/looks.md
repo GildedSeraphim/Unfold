@@ -9,6 +9,7 @@ unfold can share its colours with the rest of your desktop, and updates them whe
 - [fish](#fish)
 - [fastfetch](#fastfetch)
 - [Discord](#discord)
+- [Thunar](#thunar)
 
 ## Window borders
 
@@ -68,3 +69,25 @@ ln -sf ~/Github/unfold/extras/fastfetch/config.jsonc ~/.config/fastfetch/
 You need [Vencord](https://vencord.dev) or Vesktop. unfold puts the theme in its themes folder by itself. Turn it on in Discord's settings, under **Vencord**, then **Themes**.
 
 To change something, edit `extras/discord/unfold.theme.css` and restart unfold. The copy in the themes folder gets written over.
+
+## Thunar
+
+Splits the window into blocks, with square folders in your wallpaper's colours. Folders are solid, and files are outlines.
+
+```sh
+~/Github/unfold/extras/thunar/setup
+```
+
+It adds one line to `~/.config/gtk-3.0/gtk.css`, puts Barlow in your fonts, and switches your icons to `unfold`. Other GTK apps get the folders and square menus too. Anything it doesn't draw comes from Papirus. To take it off again:
+
+```sh
+~/Github/unfold/extras/thunar/setup undo
+```
+
+When the colours change, close Thunar with `thunar -q` and open it again to see them.
+
+If Hyprland makes your windows see-through, leave Thunar out, because it already is. In a Lua config:
+
+```lua
+hl.window_rule({ match = { class = "^([Tt]hunar)$" }, opacity = "1.0 override" })
+```
