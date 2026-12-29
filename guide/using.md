@@ -27,7 +27,8 @@ Type `!settings` in the launcher.
 - Tiles can be smoke, glass, black or white. White changes the menus too, but not the lock screen or the password prompt
 - App icons are black, so they match the rest of the bar. Colour uses your icon theme instead. The tray always keeps its own
 - Workspaces can be numbers, dots or kanji. Kanji need a font that has them, like `noto-fonts-cjk`
-- Tucks away folds the bar into the top of the screen and gives windows the space. Touch the top edge to get it back. It also looks in when you change workspace
+- Bottom puts the bar along the bottom of the screen, with everything unfolding upwards
+- Tucks away folds the bar into the edge of the screen and gives windows the space. Touch that edge to get it back. It also looks in when you change workspace
 - Surprise me shuffles the look. It leaves alone what's shown and how the bar behaves
 - Time has a 12 hour clock, weeks that start on Sunday, and °F with mph. A new install goes by your system's language
 
@@ -42,7 +43,7 @@ To use your own pictures, put three called `Morning`, `Dusk` and `Night` in the 
 - Save this look keeps the tiles, layout, colours and wallpaper you have now. Click one to put it on, or point at it for a cross. It keeps up to twelve
 - Copy its code gives you something short to share, like `glass-strip-dots-night`
 - Paste a code into the launcher and press Enter to try it. Then Enter keeps it, and Escape goes back to yours
-- Codes only ever change how it looks. Your clock, units and hidden tiles stay as they are. Wallpapers are only in there if they're ones unfold comes with
+- Codes only ever change how it looks. Your clock, units, hidden tiles and which end of the screen the bar is on stay as they are. Wallpapers are only in there if they're ones unfold comes with
 
 ## Clipboard
 

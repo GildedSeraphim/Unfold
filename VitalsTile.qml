@@ -10,6 +10,7 @@ Section {
 
     key: "vitals"
     width: 136
+    upright: true
     steps: 12
     spanWidth: 520
     spanHeight: 584

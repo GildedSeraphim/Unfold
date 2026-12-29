@@ -46,6 +46,7 @@ Section {
 
     key: "weather"
     width: 136
+    upright: true
     steps: 12
     spanWidth: 520
     spanHeight: Weather.ready ? 592 : 88

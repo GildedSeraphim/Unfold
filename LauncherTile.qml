@@ -38,6 +38,8 @@ Section {
         found.forEach((item, i) => where[item.key] = i);
         return where;
     }
+    // At the bottom, a few results sit down by the search instead of floating above it
+    readonly property int spare: Prefs.low && found.length > 0 ? 7 - Math.max(...places.slice(0, found.length).map(at => at[1] + at[3])) : 0
     readonly property var current: found[Math.min(at, found.length - 1)] ?? null
 
     // Looking through what you've copied. Typing narrows it down.
@@ -56,6 +58,8 @@ Section {
             where[clips[i].id] = [row, tall];
             row += tall;
         }
+        if (Prefs.low)
+            Object.values(where).forEach(slot => slot[0] += 7 - row);
         return where;
     }
     function look(): void {
@@ -398,7 +402,7 @@ Section {
         }
         Icon {
             x: 10
-            y: 18
+            y: Prefs.low ? 10 : 18
             name: "find"
             color: Theme.ink
         }
@@ -618,6 +622,7 @@ Section {
     }
 
     Item {
+        y: Prefs.low ? Theme.tile - height : 0
         width: root.spanWidth
         height: root.spanHeight
 
@@ -639,6 +644,12 @@ Section {
                 }
             }
         }
+    }
+    // At the bottom, the search stays next to the bar and all this goes above it, the right way up
+    Item {
+        readonly property bool upright: true
+        width: root.spanWidth
+        height: root.spanHeight
 
         Repeater {
             model: Launch.everything
@@ -670,6 +681,7 @@ Section {
                 item: kept
                 section: root
                 step: 2 + Math.min(7, Math.max(0, index - root.clipFrom))
+                over: 48
                 slot: root.clipSlots[modelData] ?? null
                 selected: slot !== null && root.clip?.id === modelData
                 onPressed: root.take(kept)
@@ -687,6 +699,7 @@ Section {
                 path: modelData
                 section: root
                 step: root.browsed ? 0 : 2 + Math.max(0, index - root.firstPicture)
+                over: 48
                 slot: root.pictureSlot(index)
                 selected: index === Wallpapers.at
                 widest: root.wide * 48 - 8
@@ -710,6 +723,7 @@ Section {
                 held: !root.picking
                 hinge: "left"
                 step: 5 + index
+                over: 48
                 x: index * 160
                 y: 288
                 width: 152
@@ -762,6 +776,8 @@ Section {
                 required property int index
                 required property string modelData
                 readonly property bool on: root.tab === modelData
+                // Stays put while you turn between pages
+                upright: false
 
                 section: root
                 held: !root.tuning
@@ -803,6 +819,7 @@ Section {
                 readonly property int place: index - Prefs.rows.findIndex(one => one.page === modelData.page)
                 readonly property bool away: !root.tuning || root.leafing || root.leaf !== modelData.page
                 readonly property bool current: root.row === place
+                readonly property bool upright: true
                 y: 144 + place * 48
 
                 Block {
@@ -810,6 +827,7 @@ Section {
                     held: setting.away
                     hinge: "left"
                     step: setting.place
+                    over: 96
                     width: 136
                     height: Theme.tile
 
@@ -840,6 +858,7 @@ Section {
                         held: setting.away
                         hinge: "left"
                         step: setting.place + 1 + index
+                        over: 96
                         width: (328 - (many - 1) * Theme.gap) / many
                         x: 144 + index * (width + Theme.gap)
                         height: Theme.tile
@@ -900,6 +919,7 @@ Section {
                 hinge: "left"
                 step: index
                 y: 144 + index * 96
+                over: 96
                 width: 472
                 height: 88
 
@@ -981,7 +1001,7 @@ Section {
             ink: Theme.paper
             edged: true
             glyph: "plus"
-            name: root.naming ? "Name it up top" : "Save this look"
+            name: root.naming ? Prefs.low ? "Name it below" : "Name it up top" : "Save this look"
             onPressed: root.naming = !root.naming
         }
         Key {
@@ -1068,6 +1088,7 @@ Section {
         held: !root.picking
         hinge: "left"
         y: 384
+        over: root.tuning ? 96 : 48
         height: Theme.tile
 
         Rectangle {
@@ -1123,8 +1144,12 @@ Section {
 
         item: modelData
         section: root
-        step: root.searching || root.page > 0 ? 0 : 2 + Math.min(8, Math.floor((last[0] + last[1] * 2) / 2))
-        slot: place < 0 ? null : root.places[place]
+        step: root.searching || root.page > 0 ? 0 : 2 + Math.min(8, Math.floor((last[0] + (Prefs.low ? 6 - last[1] : last[1]) * 2) / 2))
+        over: 48
+        slot: {
+            const at = root.places[place];
+            return place < 0 ? null : !at || root.spare === 0 ? at : [at[0], at[1] + root.spare, at[2], at[3]];
+        }
         selected: place >= 0 && place === Math.min(root.at, root.found.length - 1)
         armed: root.armed === modelData.key
         searching: root.searching

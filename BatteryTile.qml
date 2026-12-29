@@ -25,6 +25,7 @@ Section {
     width: 104
     // False on desktops, or if UPower isn't running
     readonly property bool fitted: device?.isLaptopBattery ?? false
+    upright: true
     steps: 4
     spanLeft: -96
     spanWidth: 200

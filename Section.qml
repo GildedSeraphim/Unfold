@@ -18,6 +18,10 @@ Item {
     property int spanLeft: 0
     property int spanWidth: width
     property int spanHeight: height
+    // With the bar at the bottom, keeps the blocks in the same order instead of flipping them.
+    // Leaves a gap above the tile, so it reaches that much further.
+    property bool upright: false
+    readonly property int extra: Prefs.low && upright ? Theme.gap : 0
 
     // Where the screen ends, and what the blocks do if they'd go past it: "mirror" opens the other
     // way, "shift" budges over. Only happens when tiles to the right have been hidden.
@@ -91,27 +95,29 @@ Item {
     }
     transform: Rotation {
         origin.x: root.width / 2
+        origin.y: Prefs.low ? root.height : 0
         axis { x: 1; y: 0; z: 0 }
-        angle: root.folded * -90
+        angle: root.folded * (Prefs.low ? 90 : -90)
     }
 
     readonly property bool hovered: tileHover.hovered || dropHover.hovered
     onHoveredChanged: hovered ? gate.enter(key) : gate.leave(key)
 
-    // Everything below the tile. Its gaps count as hovered too, so crossing one
+    // Everything below the tile, or above it. Its gaps count as hovered too, so crossing one
     // doesn't close anything. It starts under the bar, so it never covers other tiles.
     Item {
         id: drop
 
         x: root.reachLeft
-        y: root.height
+        y: Prefs.low ? root.height - root.spanHeight - root.extra : root.height
         width: root.open ? root.spanWidth : 0
-        height: root.open ? root.spanHeight - root.height : 0
+        height: root.open ? root.spanHeight + root.extra - root.height : 0
 
         HoverHandler { id: dropHover }
 
         Item {
             id: area
+            readonly property bool upright: root.upright
             x: -drop.x
             y: -drop.y
             width: root.width

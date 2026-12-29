@@ -7,9 +7,16 @@ PanelWindow {
     id: root
 
     anchors {
-        top: true
+        top: !Prefs.low
+        bottom: Prefs.low
         left: true
         right: true
+    }
+
+    // Where the tiles sit in the window, and where the part along the edge of the screen starts
+    readonly property int line: Prefs.low ? height - Theme.tile - Theme.gap : Theme.gap
+    function edgeFor(tall: real): real {
+        return Prefs.low ? height - tall : 0;
     }
 
     // The window is taller than the bar so there's room to unfold into.
@@ -26,6 +33,7 @@ PanelWindow {
     mask: Region {
         // The strip, or just the edge of the screen to bring the bar back
         Region {
+            y: root.edgeFor(height)
             width: Prefs.tucks || Prefs.strip ? root.width : 0
             height: root.out ? Theme.tile + Theme.gap * 2 : 3
         }
@@ -38,9 +46,9 @@ PanelWindow {
         Region {
             readonly property Section open: workspaces.unfolded
             x: workspaces.x + (open?.x ?? 0) + (open?.reachLeft ?? 0)
-            y: workspaces.y + Theme.tile
+            y: workspaces.y + (Prefs.low ? -height : Theme.tile)
             width: open?.spanWidth ?? 0
-            height: open ? open.spanHeight - Theme.tile : 0
+            height: open ? open.spanHeight + open.extra - Theme.tile : 0
         }
         Reach { section: clock }
         Reach { section: media }
@@ -67,7 +75,7 @@ PanelWindow {
         tucked: Prefs.tucks && !root.out
     }
 
-    // Tucked away, it comes back when the mouse touches the top of the screen. It also looks in
+    // Tucked away, it comes back when the mouse touches the edge of the screen. It also looks in
     // when you change workspace, or something pops up from the bell.
     property bool out: true
     readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || Chrono.done || bell.popHeight > 0 || glance.running
@@ -97,6 +105,7 @@ PanelWindow {
         }
     }
     Item {
+        y: root.edgeFor(height)
         width: root.width
         height: root.out ? Theme.tile + Theme.gap * 2 : 3
         HoverHandler {
@@ -109,6 +118,7 @@ PanelWindow {
     Rectangle {
         property real shown: Prefs.strip && !hover.tucked && !Locker.away ? 1 : 0
         Behavior on shown { NumberAnimation { duration: 240 * Theme.pace; easing.type: Easing.OutCubic } }
+        y: root.edgeFor(height)
         width: root.width
         height: (Theme.tile + Theme.gap * 2) * shown
         visible: shown > 0
@@ -160,7 +170,7 @@ PanelWindow {
         id: menu
         gate: hover
         x: Theme.gap
-        y: Theme.gap
+        y: root.line
     }
 
     Workspaces {
@@ -168,7 +178,7 @@ PanelWindow {
         gate: hover
         screen: root.screen
         x: root.swapped ? Math.round((root.width - width) / 2) : 56
-        y: Theme.gap
+        y: root.line
         Behavior on x {
             enabled: Prefs.moving
             NumberAnimation { duration: 320 * Theme.pace; easing.type: Easing.OutCubic }
@@ -182,7 +192,7 @@ PanelWindow {
         wanted: Prefs.shows("weather")
         visible: there && (root.swapped ? x + width + Theme.gap <= workspaces.x : x > workspaces.x + workspaces.width)
         x: root.swapped ? 56 + clock.width + Theme.gap : clockX - width - Theme.gap
-        y: Theme.gap
+        y: root.line
         // Where the clock's going, not where it's got to
         readonly property int clockX: Math.round((root.width - clock.width) / 2)
     }
@@ -191,7 +201,7 @@ PanelWindow {
         id: clock
         gate: hover
         x: root.swapped ? 56 : Math.round((root.width - width) / 2)
-        y: Theme.gap
+        y: root.line
     }
 
     // Balances the weather, on the other side of the clock. It gives way to music when there isn't room for both.
@@ -201,7 +211,7 @@ PanelWindow {
         wanted: Prefs.shows("vitals")
         visible: there && x + width + Theme.gap <= (root.swapped ? workspaces.x : media.visible ? media.x : volume.x)
         x: root.swapped ? 56 + clock.width + Theme.gap + root.before(weather, weather.wanted) : weather.clockX + clock.width + Theme.gap
-        y: Theme.gap
+        y: root.line
     }
 
     // Hides on screens too narrow to fit it beside whatever's in the middle
@@ -217,13 +227,13 @@ PanelWindow {
             NumberAnimation { duration: 260 * Theme.pace; easing.type: Easing.OutCubic }
         }
         x: volume.at - width - Theme.gap - aside
-        y: Theme.gap
+        y: root.line
     }
 
     RecordTile {
         id: recorder
         x: volume.x - width - Theme.gap
-        y: Theme.gap
+        y: root.line
     }
 
     Volume {
@@ -232,7 +242,7 @@ PanelWindow {
         gate: hover
         limit: root.edgeRight
         x: at
-        y: Theme.gap
+        y: root.line
     }
 
     WifiTile {
@@ -241,7 +251,7 @@ PanelWindow {
         gate: hover
         limit: root.edgeRight
         x: at
-        y: Theme.gap
+        y: root.line
     }
 
     BluetoothTile {
@@ -250,7 +260,7 @@ PanelWindow {
         limit: root.edgeRight
         wanted: Prefs.shows("bluetooth")
         x: bell.at - Theme.gap - width
-        y: Theme.gap
+        y: root.line
     }
 
     BellTile {
@@ -259,7 +269,7 @@ PanelWindow {
         gate: hover
         limit: root.edgeRight
         x: at
-        y: Theme.gap
+        y: root.line
     }
 
     BatteryTile {
@@ -267,13 +277,13 @@ PanelWindow {
         gate: hover
         wanted: fitted && Prefs.shows("battery")
         x: power.x - Theme.gap - width
-        y: Theme.gap
+        y: root.line
     }
 
     PowerTile {
         id: power
         gate: hover
         x: root.width - 48
-        y: Theme.gap
+        y: root.line
     }
 }

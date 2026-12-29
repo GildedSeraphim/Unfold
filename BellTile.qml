@@ -69,7 +69,8 @@ Section {
     }
     Roller {
         id: roller
-        onStepped: by => root.scroll(-by)
+        // Older ones are further from the bar, whichever way that is
+        onStepped: by => root.scroll(Prefs.low ? by : -by)
     }
     onScrolled: steps => {
         if (open)
@@ -213,7 +214,8 @@ Section {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 8
             height: Math.round(track * (root.count - root.last) / Math.max(1, root.count))
-            y: 8 + Math.round((track - height) * root.first / Math.max(1, root.last))
+            readonly property real along: root.first / Math.max(1, root.last)
+            y: 8 + Math.round((track - height) * (Prefs.low ? 1 - along : along))
             color: Theme.ink
             opacity: root.open && root.last > 0 ? 1 : 0
             Behavior on y { NumberAnimation { duration: 220 * Theme.pace; easing.type: Easing.OutCubic } }
@@ -224,7 +226,7 @@ Section {
     // Under the cards, so scrolling works anywhere over the list
     Item {
         x: root.spanLeft
-        y: Theme.tile
+        y: Prefs.low ? Theme.tile - root.reach : Theme.tile
         width: root.spanWidth
         height: root.reach - Theme.tile
         WheelHandler {

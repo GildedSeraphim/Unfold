@@ -6,6 +6,8 @@ Item {
 
     required property Section section
     property bool on: false
+    // Read from the top, even when the bar's at the bottom
+    readonly property bool upright: true
     readonly property int pitch: Theme.tile + Theme.gap
     signal adding
 

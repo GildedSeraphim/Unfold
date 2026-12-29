@@ -15,6 +15,7 @@ Section {
     key: "media"
     width: 184
     spill: "shift"
+    upright: true
     steps: 9
     spanWidth: 472
     spanHeight: deepest

@@ -113,6 +113,7 @@ Section {
             easing.bezierCurve: Theme.swingCurve
         }
     }
+    upright: true
     steps: 4
     spanWidth: empty ? 136 : mapWidth
     spanHeight: Theme.tile + Theme.gap + (empty ? 88 : mapHeight)

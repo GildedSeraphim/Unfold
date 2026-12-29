@@ -36,6 +36,7 @@ Section {
 
     key: "clock"
     width: 184
+    upright: true
     steps: 12
     spanWidth: 520
     spanHeight: 9 * pitch - Theme.gap
@@ -166,7 +167,7 @@ Section {
             item: root.last
             others: Chrono.live.slice(1)
             time: Prefs.timeOf(root.now, true)
-            covered: root.open
+            covered: root.open && !Prefs.low
             transform: Rotation {
                 origin.y: Theme.tile / 2
                 axis { x: 1; y: 0; z: 0 }

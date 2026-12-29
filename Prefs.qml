@@ -15,6 +15,7 @@ Singleton {
             paper: "stays",
             behind: "none",
             numbers: "numbers",
+            where: "top",
             middle: "clock",
             bar: "stays",
             speed: "normal",
@@ -41,6 +42,8 @@ Singleton {
     property string behind: usual.behind
     // What workspaces show: numbers, dots or kanji
     property string numbers: usual.numbers
+    // top or bottom
+    property string where: usual.where
     // clock or workspaces
     property string middle: usual.middle
     // stays, or tucks away until you want it
@@ -59,6 +62,8 @@ Singleton {
     property var hidden: usual.hidden
 
     readonly property bool strip: behind === "strip"
+    // At the bottom of the screen, where everything unfolds upwards
+    readonly property bool low: where === "bottom"
     readonly property bool tucks: bar === "tucks"
     readonly property bool seconds: clock === "seconds"
     readonly property bool halves: hours === "12"
@@ -88,6 +93,7 @@ Singleton {
         { page: "Look", key: "paper", name: "Wallpaper", options: [["stays", "Stays put"], ["sun", "Follows the sun"]] },
         { page: "Look", key: "speed", name: "Animations", options: [["calm", "Calm"], ["normal", "Normal"], ["quick", "Quick"]] },
         { page: "Look", key: "", name: "Or just", options: [["surprise", "Surprise me"], ["reset", "Back to normal"]] },
+        { page: "Bar", key: "where", name: "Where", options: [["top", "Top"], ["bottom", "Bottom"]] },
         { page: "Bar", key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
         { page: "Bar", key: "bar", name: "The bar", options: [["stays", "Stays put"], ["tucks", "Tucks away"]] },
         { page: "Bar", key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
@@ -129,7 +135,7 @@ Singleton {
     }
 
     function all(): var {
-        return { tiles, icons, paper, behind, numbers, middle, bar, speed, clock, hours, week, units, hidden };
+        return { tiles, icons, paper, behind, numbers, where, middle, bar, speed, clock, hours, week, units, hidden };
     }
     function put(some: var): void {
         // Tiles slide to their new places, but only when it's you moving them

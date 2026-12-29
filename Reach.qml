@@ -15,8 +15,8 @@ Region {
 
     Region {
         x: root.section.x + root.section.reachLeft
-        y: root.section.y + root.section.height
+        y: root.section.y + (Prefs.low ? -height : root.section.height)
         width: !root.up ? 0 : root.section.open ? root.section.spanWidth : root.section.popWidth
-        height: Math.max(0, (root.section.open ? root.section.spanHeight : root.section.popHeight) - root.section.height)
+        height: Math.max(0, (root.section.open ? root.section.spanHeight + root.section.extra : root.section.popHeight) - root.section.height)
     }
 }
