@@ -91,7 +91,7 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", "tz=$(timedatectl show -p Timezone --value 2>/dev/null); [ -n \"$tz\" ] || tz=$(readlink -f /etc/localtime | sed 's|.*/zoneinfo/||'); awk -F'\\t' -v tz=\"$tz\" '$3 == tz { print substr($1, 1, 2); exit }' /usr/share/zoneinfo/zone.tab"]
+        command: ["sh", "-c", "tz=$(timedatectl show -p Timezone --value 2>/dev/null); [ -n \"$tz\" ] || tz=$(readlink -f /etc/localtime | sed 's|.*/zoneinfo/||'); awk -F'\\t' -v tz=\"$tz\" '$3 == tz { print substr($1, 1, 2); exit }' \"$(ls /usr/share/zoneinfo/zone.tab /etc/zoneinfo/zone.tab 2>/dev/null | head -n 1)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const code = text.trim();

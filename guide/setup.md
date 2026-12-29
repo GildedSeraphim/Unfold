@@ -67,6 +67,7 @@ unfold works without any of these. Each one switches something on.
 | Screenshots | `grim` `wl-clipboard` |
 | Screen recording | `gpu-screen-recorder` |
 | Live wallpapers | `ffmpeg` `qt6-multimedia` `qt6-multimedia-ffmpeg` |
+| Battery | `upower` |
 | Brightness | `brightnessctl` |
 | Power modes | `power-profiles-daemon` |
 | Music bars | `cava` |

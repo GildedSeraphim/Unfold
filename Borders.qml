@@ -102,6 +102,6 @@ Singleton {
     }
     Process {
         id: tellingKitty
-        command: ["sh", "-c", 'pkill -USR1 -u "$(id -u)" -x kitty']
+        command: ["sh", "-c", 'pkill -USR1 -u "$(id -u)" -x "kitty|\\.kitty-wrapped"']
     }
 }

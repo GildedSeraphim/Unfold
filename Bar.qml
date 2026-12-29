@@ -265,7 +265,7 @@ PanelWindow {
     BatteryTile {
         id: battery
         gate: hover
-        wanted: Prefs.shows("battery")
+        wanted: fitted && Prefs.shows("battery")
         x: power.x - Theme.gap - width
         y: Theme.gap
     }

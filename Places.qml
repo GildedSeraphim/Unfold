@@ -147,7 +147,8 @@ Singleton {
 
     Process {
         running: true
-        command: ["cat", "/usr/share/zoneinfo/zone.tab"]
+        // The second is where NixOS keeps it
+        command: ["sh", "-c", "cat /usr/share/zoneinfo/zone.tab 2>/dev/null || cat /etc/zoneinfo/zone.tab"]
         stdout: StdioCollector {
             onStreamFinished: root.zones = root.read(text)
         }

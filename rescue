@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Gets you back in when the lock screen has crashed or frozen, without closing your apps.
 #
 #   Ctrl+Alt+F3, log in, then:   ~/Github/unfold/rescue
@@ -11,8 +11,8 @@
 here=$(dirname "$(readlink -f "$0")")
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 
-# Only ever your own, never another account's
-stop() { pkill -9 -u "$(id -u)" -x 'qs|quickshell'; }
+# Only ever your own, never another account's. NixOS calls it something else.
+stop() { pkill -9 -u "$(id -u)" -x 'qs|quickshell|\.quickshell-wra.*|\.qs-wrapped'; }
 
 if [ "$1" = crash ]; then
     stop && echo "Killed unfold. If the screen was locked, it's stuck now. Run this again without \"crash\"."

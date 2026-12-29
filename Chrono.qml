@@ -291,7 +291,7 @@ Singleton {
         Quickshell.execDetached(["notify-send", "-a", "unfold", "-i", "clock", "-u", urgent ? "critical" : "normal", title, body]);
     }
     function chime(): void {
-        Quickshell.execDetached(["sh", "-c", "f=/usr/share/sounds/freedesktop/stereo/complete.oga; [ -f \"$f\" ] && { pw-play \"$f\" || paplay \"$f\"; }"]);
+        Quickshell.execDetached(["sh", "-c", "for f in /usr/share /run/current-system/sw/share; do f=$f/sounds/freedesktop/stereo/complete.oga; [ -f \"$f\" ] && { pw-play \"$f\" || paplay \"$f\"; exit; }; done"]);
     }
 
     Timer {

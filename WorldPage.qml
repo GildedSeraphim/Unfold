@@ -112,8 +112,8 @@ Item {
             readonly property var match: root.adding ? root.found[index] ?? null : null
             readonly property color hue: ({ sun: Theme.yellow, moon: Theme.violet, sunset: Theme.orange })[place?.sky] ?? Theme.yellow
             section: root.section
-            // Says so if there aren't any yet
-            readonly property bool hint: index === 0 && !root.adding && Places.picked.length === 0
+            // Says so if there aren't any yet, or nothing matches
+            readonly property bool hint: index === 0 && (root.adding ? field.text.trim() !== "" && root.found.length === 0 : Places.picked.length === 0)
             held: !root.on || (!place && !match && !hint)
             step: 3 + index
             y: (3 + index) * root.pitch
@@ -146,7 +146,7 @@ Item {
                 width: row.hint ? implicitWidth : (row.place ? time.x : where.x) - x - (row.place ? note.width + 16 : 8)
                 height: parent.height
                 verticalAlignment: Text.AlignVCenter
-                text: row.hint ? "Cities you add go here" : row.place?.city ?? row.match?.city ?? ""
+                text: row.hint ? !root.adding ? "Cities you add go here" : Places.zones.length === 0 ? "Can't find this system's time zones" : "No match. Try a bigger city nearby" : row.place?.city ?? row.match?.city ?? ""
                 color: row.ink
                 elide: Text.ElideRight
             }

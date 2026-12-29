@@ -23,7 +23,8 @@ Section {
 
     key: "battery"
     width: 104
-    visible: device?.isLaptopBattery ?? false
+    // False on desktops, or if UPower isn't running
+    readonly property bool fitted: device?.isLaptopBattery ?? false
     steps: 4
     spanLeft: -96
     spanWidth: 200
