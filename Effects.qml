@@ -7,6 +7,7 @@ import Qt.labs.folderlistmodel
 
 // Easy Effects, over the same socket its own command line uses.
 // Changes are live. Saved presets are never written to, so loading one again undoes them.
+// It comes with a few of its own, in extras/easyeffects.
 Singleton {
     id: root
 
@@ -14,6 +15,7 @@ Singleton {
     property bool listening: false
     onListeningChanged: {
         starting = 0;
+        settling = false;
         state = "waiting";
         socket.connected = listening;
         if (listening)
@@ -43,9 +45,10 @@ Singleton {
             names.push(files.get(i, "fileBaseName"));
         return names;
     }
+    readonly property string folder: `${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/easyeffects/output`
     FolderListModel {
         id: files
-        folder: `file://${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/easyeffects/output`
+        folder: `file://${root.folder}`
         nameFilters: ["*.json"]
         showDirs: false
         caseSensitive: false
@@ -81,11 +84,68 @@ Singleton {
                 if (id < 3)
                     return;
                 if (found.length === 0)
-                    state = "missing";
+                    lacking();
                 else
                     readBands(found[0][0], found[0][1]);
             }])
         ]);
+    }
+
+    // Every effect that could be in use, to tell an empty setup from someone's own
+    readonly property var others: ["autogain", "autotune", "bass_enhancer", "bass_loudness", "compressor", "convolver", "crossfeed", "crosstalk_canceller", "crusher", "crystalizer", "deepfilternet", "deesser", "delay", "echo_canceller", "exciter", "expander", "filter", "gate", "harmonizer", "level_meter", "limiter", "loudness", "maximizer", "midside_equalizer", "multiband_compressor", "multiband_gate", "multiband_limiter", "pitch", "preamp", "reverb", "rnnoise", "speex", "stereo_tools", "voice_suppressor"]
+
+    // Nothing set up yet means nothing to lose, so start with Flat. Otherwise wait to be asked.
+    function lacking(): void {
+        if (settling || preset !== "") {
+            state = "missing";
+            return;
+        }
+        let used = false;
+        const last = others.length * 2 - 1;
+        ask([...others.map(name => `get_property:output:${name}:0:bypass`), ...others.map(name => `get_property:output:${name}:1:bypass`)].map((question, i) => [question, reply => {
+            used = used || !reply.startsWith("error");
+            if (i < last)
+                return;
+            if (used)
+                state = "missing";
+            else
+                begin();
+        }]));
+    }
+
+    // Loads the plainest of our own
+    property bool settling: false
+    function begin(): void {
+        settling = true;
+        bring(true);
+    }
+
+    // Copies ours in the first time, and again if they're needed. Never over a file that's there.
+    function bring(needed: bool): void {
+        bringing.needed = needed;
+        bringing.running = true;
+    }
+    Process {
+        id: bringing
+        property bool needed: false
+        command: ["sh", "-c", `
+            [ "$4" = no ] && [ -e "$3" ] && exit
+            mkdir -p "$2" && for file in "$1"/*.json; do
+                [ -e "$2/\${file##*/}" ] || cp "$file" "$2/"
+            done && mkdir -p "\${3%/*}" && touch "$3"`, "sh", Quickshell.shellPath("extras/easyeffects"), root.folder, Quickshell.statePath("equalizer"), needed ? "yes" : "no"]
+        onExited: {
+            // A folder that wasn't there at the start is never looked at again, unless it's set again
+            if (files.count === 0) {
+                files.folder = "";
+                files.folder = `file://${root.folder}`;
+            }
+            if (!root.connected)
+                return;
+            if (needed)
+                root.load("Flat");
+            else
+                root.read();
+        }
     }
 
     function readBands(id: int, count: int): void {
@@ -155,10 +215,10 @@ Singleton {
         load(presets[at < 0 ? 0 : (at + by + presets.length) % presets.length]);
     }
 
-    // Starts it when it isn't running, or opens its window when it is
+    // Starts it when it isn't running, or adds an equalizer when there isn't one
     function open(): void {
         if (connected) {
-            tell("show_window");
+            begin();
         } else {
             starting = 12;
             state = "waiting";
@@ -202,7 +262,7 @@ Singleton {
             root.waiting = [];
             if (connected) {
                 patience.restart();
-                root.read();
+                root.bring(false);
             } else if (root.listening) {
                 root.state = "away";
             }

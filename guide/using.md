@@ -110,7 +110,9 @@ What's inside:
 
 ### Equalizer
 
-Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), version 8.2.8 or newer. The preset needs an Equalizer in it.
+Runs the equalizer in [Easy Effects](https://github.com/wwmm/easyeffects), version 8.2.8 or newer. If it isn't running, click the message to start it.
+
+unfold adds seven presets to it: Flat, Bass, Warm, Voices, Bright, Punch and Small speakers. Your own show up next to them, as long as they have an Equalizer in them.
 
 - Drag across the bars to draw a curve. Right click a bar: back to 0
 - The buttons, left to right: on or off, previous preset, next preset, flat

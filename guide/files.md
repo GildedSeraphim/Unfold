@@ -59,7 +59,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Audio.qml` | PipeWire |
 | `Weather.qml`<br>`WeatherTile.qml`<br>`DayTile.qml`<br>`Sky.qml` | The forecast, its section, one day, and the pixel sky |
 | `Vitals.qml`<br>`VitalsTile.qml`<br>`AppMap.qml`<br>`Tank.qml` | Performance readings, their section, the map of apps, and a meter |
-| `Effects.qml`<br>`Lyrics.qml` | The equalizer in Easy Effects, and lyrics from lrclib.net |
+| `Effects.qml`<br>`Lyrics.qml` | The equalizer in Easy Effects, with its presets in `extras/easyeffects`, and lyrics from lrclib.net |
 | `Curve.qml`<br>`Verses.qml` | The blocks that draw the equalizer and the lyrics |
 | `NoticeCard.qml` | One notification |
 | `Cover.qml` | Album art |

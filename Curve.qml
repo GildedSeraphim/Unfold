@@ -109,7 +109,7 @@ Block {
         visible: !Effects.ready && text !== ""
         text: ({
             away: "Easy Effects isn't running. Click to start it",
-            missing: "No equalizer in this preset. Open Easy Effects to add one",
+            missing: "No equalizer in this preset. Click to use a built-in one",
             old: "Needs Easy Effects 8.2.8 or newer"
         })[Effects.state] ?? ""
         font.pixelSize: 16
