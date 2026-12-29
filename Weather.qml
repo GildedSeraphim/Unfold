@@ -77,6 +77,33 @@ Singleton {
         onTriggered: root.refresh()
     }
 
+    // How to say them, in the units you use
+    function degrees(celsius: real): string {
+        return `${Math.round(Prefs.us ? celsius * 1.8 + 32 : celsius)}°`;
+    }
+    function speed(kmh: real): string {
+        return Prefs.us ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+    }
+    function rainfall(mm: real): string {
+        if (mm < 0.1)
+            return "No rain";
+        if (Prefs.us)
+            return `${mm < 0.254 ? "<0.01" : Number((mm / 25.4).toFixed(2))} in`;
+        return `${mm < 10 ? Number(mm.toFixed(1)) : Math.round(mm)} mm`;
+    }
+    // The hour along the top of each column
+    function hourly(hour: int): string {
+        return Prefs.halves ? `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}` : String(hour);
+    }
+
+    // Some of what it says has times in it, so it's worked out again when you change how they look
+    property var heard: null
+    Connections {
+        target: Prefs
+        function onHoursChanged(): void { if (root.heard) root.read(root.heard); }
+        function onUnitsChanged(): void { if (root.heard) root.read(root.heard); }
+    }
+
     function get(url: string, done: var): void {
         const request = new XMLHttpRequest();
         request.onreadystatechange = () => {
@@ -121,6 +148,7 @@ Singleton {
     }
 
     function read(answer: var): void {
+        heard = answer;
         const { current, hourly, daily, utc_offset_seconds: offset } = answer;
         const hours = hourly.time.map((time, i) => {
             // Rain is measured over the hour before, so what falls during an hour is filed under the next one
@@ -128,7 +156,7 @@ Singleton {
             return {
                 hour: i % 24,
                 time,
-                temp: Math.round(hourly.temperature_2m[i]),
+                temp: hourly.temperature_2m[i],
                 chance: hourly.precipitation_probability[next] ?? 0,
                 rain: hourly.precipitation[next] ?? 0,
                 kind: kindOf(hourly.weather_code[next])
@@ -136,7 +164,7 @@ Singleton {
         });
         const wet = h => h.rain >= 0.2 || (h.rain >= 0.1 && h.chance >= 50);
         const falls = h => ["snow", "storm"].includes(h.kind) ? h.kind : "rain";
-        const clock = h => `${String(h.hour).padStart(2, "0")}:00`;
+        const clock = h => Prefs.halves ? root.hourly(h.hour) : `${String(h.hour).padStart(2, "0")}:00`;
 
         // The next change within a list of hours: { text, short, detail, kind }
         const story = (list, fromNow) => {
@@ -162,14 +190,14 @@ Singleton {
             at++;
         const sky = kindOf(current.weather_code);
         now = {
-            temp: Math.round(current.temperature_2m),
-            feels: Math.round(current.apparent_temperature),
-            wind: Math.round(current.wind_speed_10m),
+            temp: current.temperature_2m,
+            feels: current.apparent_temperature,
+            wind: current.wind_speed_10m,
             kind: sky === "sun" && !current.is_day ? "night" : sky
         };
 
         const next = story(hours.slice(at, at + 12), true);
-        soon = next.short || `${now.temp}°`;
+        soon = next.short || degrees(now.temp);
         soonKind = next.kind || now.kind;
 
         days = daily.time.map((time, d) => {
@@ -186,14 +214,17 @@ Singleton {
                 kind,
                 high: Math.round(daily.temperature_2m_max[d]),
                 low: Math.round(daily.temperature_2m_min[d]),
+                // What's drawn goes by whole degrees. What's said doesn't.
+                highest: daily.temperature_2m_max[d],
+                lowest: daily.temperature_2m_min[d],
                 rain: daily.precipitation_sum[d] ?? 0,
-                wind: Math.round(daily.wind_speed_10m_max[d]),
-                sunset: `${String(set.getUTCHours()).padStart(2, "0")}:${String(set.getUTCMinutes()).padStart(2, "0")}`,
+                wind: daily.wind_speed_10m_max[d],
+                sunset: Prefs.time(set.getUTCHours() * 60 + set.getUTCMinutes(), false),
                 headline: said.text,
                 detail: said.detail || (d === 0 ? words(now.kind) : spell),
                 kindSaid: said.kind,
                 // Today is the next 11 hours. Other days are every second hour.
-                hours: d === 0 ? hours.slice(at, at + 11).map((h, i) => ({ label: i === 0 ? "Now" : String(h.hour), temp: h.temp, chance: h.chance })) : [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => ({ label: String(h), temp: whole[h].temp, chance: Math.max(whole[h].chance, whole[h + 1].chance) }))
+                hours: d === 0 ? hours.slice(at, at + 11).map((h, i) => ({ label: i === 0 ? "Now" : root.hourly(h.hour), temp: h.temp, chance: h.chance })) : [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => ({ label: root.hourly(h), temp: whole[h].temp, chance: Math.max(whole[h].chance, whole[h + 1].chance) }))
             };
         });
         updated = Date.now();

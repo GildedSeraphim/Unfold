@@ -19,11 +19,11 @@ Section {
         if (!next)
             return [main];
         return [main,
-            { icon: Weather.icon(Weather.now.kind), text: `${Weather.now.temp}° now`, hue: Weather.hue(Weather.now.kind) },
-            { icon: "thermometer", text: `Feels ${Weather.now.feels}°`, hue: Theme.orange },
-            { icon: "wind", text: `${Weather.now.wind} km/h`, hue: Theme.green },
+            { icon: Weather.icon(Weather.now.kind), text: `${Weather.degrees(Weather.now.temp)} now`, hue: Weather.hue(Weather.now.kind) },
+            { icon: "thermometer", text: `Feels ${Weather.degrees(Weather.now.feels)}`, hue: Theme.orange },
+            { icon: "wind", text: Weather.speed(Weather.now.wind), hue: Theme.green },
             { icon: "sunset", text: `Sets ${Weather.days[0].sunset}`, hue: Theme.violet },
-            { icon: Weather.icon(next.kind), text: `${next.name} ${next.high}°`, hue: Weather.hue(next.kind) }
+            { icon: Weather.icon(next.kind), text: `${next.name} ${Weather.degrees(next.highest)}`, hue: Weather.hue(next.kind) }
         ].filter((fact, i) => i === 0 || fact.text !== main.text && fact.text !== `${main.text} now`);
     }
     property int fact: 0
@@ -181,7 +181,7 @@ Section {
                 id: reading
                 x: 14
                 y: 4
-                text: `${root.today ? Weather.now.temp : root.day?.high ?? 0}°`
+                text: Weather.degrees(root.today ? Weather.now.temp : root.day?.highest ?? 0)
                 font.pixelSize: 58
                 weight: 700
             }
@@ -282,7 +282,7 @@ Section {
         icon: "thermometer"
         hue: Theme.orange
         name: root.today ? "Feels like" : "Lowest"
-        value: `${root.today ? Weather.now.feels : root.day?.low ?? 0}°`
+        value: Weather.degrees(root.today ? Weather.now.feels : root.day?.lowest ?? 0)
     }
     Fact {
         step: 3
@@ -290,7 +290,7 @@ Section {
         icon: "wind"
         hue: Theme.green
         name: "Wind"
-        value: `${root.today ? Weather.now.wind : root.day?.wind ?? 0} km/h`
+        value: Weather.speed(root.today ? Weather.now.wind : root.day?.wind ?? 0)
     }
     Fact {
         step: 4
@@ -334,7 +334,7 @@ Section {
                 y: 8
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: hour.info ? `${hour.info.temp}°` : ""
+                text: hour.info ? Weather.degrees(hour.info.temp) : ""
                 font.pixelSize: 18
                 weight: 700
             }
@@ -355,7 +355,7 @@ Section {
             required property int index
             section: root
             step: 6 + Math.floor(index / 2)
-            day: Weather.days[index] ?? ({ name: "", kind: "cloud", high: 0, low: 0, rain: 0, wind: 0 })
+            day: Weather.days[index] ?? ({ name: "", kind: "cloud", high: 0, low: 0, highest: 0, lowest: 0, rain: 0, wind: 0 })
             chosen: root.chosen === index
             coldest: Math.min(...Weather.days.map(d => d.low))
             hottest: Math.max(...Weather.days.map(d => d.high))

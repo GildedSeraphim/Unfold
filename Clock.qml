@@ -150,7 +150,13 @@ Section {
             }
             Label {
                 anchors.centerIn: parent
-                text: Qt.formatDateTime(root.now, Prefs.seconds ? "ddd d  HH:mm:ss" : "ddd d  HH:mm")
+                text: {
+                    const day = Qt.formatDate(root.now, "ddd d");
+                    if (!Prefs.seconds)
+                        return `${day}  ${Prefs.timeOf(root.now, false)}`;
+                    // Seconds go before the pm
+                    return `${day}  ${Prefs.timeOf(root.now, false).replace(/(:\d\d)/, `$1:${String(root.now.getSeconds()).padStart(2, "0")}`)}`;
+                }
                 color: root.open && root.page === "cal" ? Theme.reverse : Theme.paper
             }
         },
@@ -159,7 +165,7 @@ Section {
             visible: root.live >= 0.5
             item: root.last
             others: Chrono.live.slice(1)
-            time: Qt.formatTime(root.now, "HH:mm")
+            time: Prefs.timeOf(root.now, true)
             covered: root.open
             transform: Rotation {
                 origin.y: Theme.tile / 2

@@ -45,6 +45,8 @@ There's also:
 - **Notifications**, tray apps and a password prompt
 - **Screenshots** and screen recording
 - **Live wallpapers**, and colours picked from whichever one is up
+- **Looks you can share** as a code, like `glass-strip-dots-night`
+- **A wallpaper for the time of day**, with colours to match
 - **Matching looks** for kitty, fish, fastfetch, Discord, Thunar and your window borders
 
 ## Getting around

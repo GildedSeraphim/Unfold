@@ -83,6 +83,7 @@ Section {
     property bool picking: false
     property string before: ""
     property string colorsBefore: ""
+    property string paperBefore: ""
     // Pictures open in a wave, but ones that turn up later come straight in
     property bool browsed: false
     // The one that's up is wide, and the rest share what's left of ten steps
@@ -103,6 +104,7 @@ Section {
             return;
         before = Wallpapers.picture;
         colorsBefore = Hues.way;
+        paperBefore = Prefs.paper;
         browsed = false;
         picking = true;
     }
@@ -112,6 +114,7 @@ Section {
     }
     function putBack(): void {
         Wallpapers.use(before);
+        Prefs.put({ paper: paperBefore });
         Hues.use(colorsBefore);
         close();
     }
@@ -120,32 +123,108 @@ Section {
     property bool tuning: false
     property var prefsBefore: null
     property int row: 0
-    // Only for the last two rows. The others are always on the one in use.
+    // Only for rows of things to do, or to turn on and off. The others are always on the one in use.
     property int column: 0
-    readonly property var options: Prefs.rows[row].options
+    // The page you're on. `leaf` catches up once the old one's folded away.
+    property string tab: Prefs.pages[0]
+    property string leaf: tab
+    readonly property bool leafing: tab !== leaf
+    readonly property var rows: Prefs.rows.filter(one => one.page === leaf)
+    readonly property var options: rows[row]?.options ?? []
     readonly property int marked: {
-        const key = Prefs.rows[row].key;
+        const key = rows[row]?.key ?? "";
         return key === "" || key === "hidden" ? Math.min(column, options.length - 1) : options.findIndex(option => Prefs.on(key, option[0]));
     }
-    function tune(): void {
+    function tune(to: string): void {
         prefsBefore = Prefs.all();
+        before = Wallpapers.picture;
+        colorsBefore = Hues.way;
         row = 0;
         column = 0;
+        tab = to;
+        leaf = to;
+        looksFrom = 0;
+        chosen = -1;
+        input.text = "";
         tuning = true;
     }
+    function turnTo(page: string): void {
+        if (page === tab)
+            return;
+        naming = false;
+        tab = page;
+        leaving.restart();
+    }
+    Timer {
+        id: leaving
+        interval: Theme.closeTime + 7 * Theme.closeStep + 20
+        onTriggered: {
+            root.row = 0;
+            root.column = 0;
+            root.leaf = root.tab;
+        }
+    }
     function changeRow(by: int): void {
-        row = (row + by + Prefs.rows.length) % Prefs.rows.length;
+        if (leaf === "Saved") {
+            // Puts them on as you go, like the wallpapers
+            const to = Math.max(0, Math.min(Looks.list.length - 1, chosen + by));
+            if (to !== chosen && Looks.list.length > 0)
+                wearLook(to);
+            looksFrom = Math.max(0, chosen - 3, Math.min(looksFrom, chosen));
+            return;
+        }
+        row = (row + by + rows.length) % rows.length;
         column = 0;
+    }
+
+    // Saved looks, four at a time. The one you've put on, or -1.
+    property int chosen: -1
+    property int looksFrom: 0
+    readonly property int looksShown: Math.min(4, Looks.list.length)
+    // Typing what to call the one you're keeping
+    property bool naming: false
+    onNamingChanged: if (tuning) input.text = ""
+    function keepLook(): void {
+        Looks.keep(input.text);
+        naming = false;
+        chosen = 0;
+        looksFrom = 0;
+    }
+    function dropLook(at: int): void {
+        Looks.drop(at);
+        chosen = -1;
+        looksFrom = Math.max(0, Math.min(looksFrom, Looks.list.length - 4));
+    }
+    function wearLook(at: int): void {
+        chosen = at;
+        const look = Looks.list[at];
+        if (look)
+            Looks.wear(look.code, look.path);
+    }
+    // Says so for a moment
+    property bool copied: false
+    function copyLook(): void {
+        Quickshell.clipboardText = Looks.code;
+        copied = true;
+        copying.restart();
+    }
+    Timer {
+        id: copying
+        interval: 1600
+        onTriggered: root.copied = false
     }
     function changeColumn(by: int): void {
         const to = Math.max(0, Math.min(options.length - 1, marked + by));
-        const key = Prefs.rows[row].key;
+        const key = rows[row]?.key ?? "";
         if (key === "" || key === "hidden")
             column = to;
         else if (to !== marked)
             Prefs.choose(key, options[to][0]);
     }
     function untune(): void {
+        if (Wallpapers.picture !== before)
+            Wallpapers.use(before);
+        Hues.use(colorsBefore);
         Prefs.put(prefsBefore);
         close();
     }
@@ -154,7 +233,9 @@ Section {
     width: Theme.tile
     steps: 13
     spanWidth: 472
-    spanHeight: tuning ? 616 : 424
+    // Where the two keys along the bottom go
+    readonly property int foot: leaf === "Saved" ? 144 + Math.max(1, looksShown) * 96 + 48 : 144 + rows.length * 48
+    spanHeight: tuning ? foot + Theme.tile : 424
 
     onQueryChanged: {
         at = 0;
@@ -187,11 +268,14 @@ Section {
             picking = false;
             clipping = false;
             tuning = false;
+            naming = false;
             input.forceActiveFocus();
             if (Launch.wants === "clips")
                 look();
             else if (Launch.wants === "settings")
-                tune();
+                tune("Look");
+            else if (Launch.wants === "looks")
+                tune("Saved");
             Launch.wants = "";
             return;
         }
@@ -209,6 +293,7 @@ Section {
             picking = false;
             clipping = false;
             tuning = false;
+            naming = false;
             input.text = "";
             root.page = 0;
             root.at = 0;
@@ -227,8 +312,14 @@ Section {
             look();
             return;
         }
-        if (item.opens === "settings") {
-            tune();
+        if (item.opens === "settings" || item.opens === "looks") {
+            tune(item.opens === "looks" ? "Saved" : "Look");
+            return;
+        }
+        // On right away, with Escape to go back to yours
+        if (item.opens?.startsWith("look:")) {
+            tune("Saved");
+            Looks.wear(item.opens.slice(5), "");
             return;
         }
         if (item.confirm && armed !== item.key) {
@@ -339,9 +430,10 @@ Section {
             font.weight: 600
             font.variableAxes: Theme.variableFont ? ({ wght: 600 }) : ({})
             clip: true
-            readOnly: root.picking || root.tuning
+            readOnly: root.picking || root.tuning && !root.naming
+            maximumLength: root.naming ? 24 : 32767
             // Still there underneath, so the tile you pressed can fold away as it was
-            opacity: root.picking || root.tuning ? 0 : 1
+            opacity: root.picking || root.tuning && !root.naming ? 0 : 1
             onTextChanged: root.query = text
 
             Keys.onPressed: event => {
@@ -372,8 +464,29 @@ Section {
                     }
                     return;
                 }
-                if (root.tuning) {
+                if (root.naming) {
                     switch (event.key) {
+                    case Qt.Key_Return:
+                    case Qt.Key_Enter:
+                        root.keepLook();
+                        break;
+                    case Qt.Key_Escape:
+                        root.naming = false;
+                        break;
+                    default:
+                        event.accepted = false;
+                    }
+                    return;
+                }
+                if (root.tuning) {
+                    const at = Prefs.pages.indexOf(root.tab);
+                    switch (event.key) {
+                    case Qt.Key_Tab:
+                        root.turnTo(Prefs.pages[(at + 1) % Prefs.pages.length]);
+                        break;
+                    case Qt.Key_Backtab:
+                        root.turnTo(Prefs.pages[(at + Prefs.pages.length - 1) % Prefs.pages.length]);
+                        break;
                     case Qt.Key_Up:
                         root.changeRow(-1);
                         break;
@@ -387,12 +500,17 @@ Section {
                         root.changeColumn(1);
                         break;
                     case Qt.Key_Space:
-                        Prefs.choose(Prefs.rows[root.row].key, root.options[root.marked][0]);
+                        if (root.leaf !== "Saved")
+                            Prefs.choose(root.rows[root.row].key, root.options[root.marked][0]);
+                        break;
+                    case Qt.Key_Delete:
+                        if (root.leaf === "Saved" && root.chosen >= 0)
+                            root.dropLook(root.chosen);
                         break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
                         // Surprise and reset are things to do, so Enter does them
-                        if (Prefs.rows[root.row].key === "")
+                        if (root.rows[root.row]?.key === "")
                             Prefs.choose("", root.options[root.marked][0]);
                         else
                             root.close();
@@ -479,9 +597,9 @@ Section {
             x: 14
             height: parent.height
             verticalAlignment: Text.AlignVCenter
-            visible: input.text === "" || root.picking || root.tuning
-            opacity: root.picking || root.tuning ? 1 : 0.7
-            text: root.tuning ? "Settings" : root.picking ? Wallpapers.title(Wallpapers.picture) : root.clipping ? "Search what you've copied" : "Type to search, or ! for commands"
+            visible: input.text === "" || root.picking || root.tuning && !root.naming
+            opacity: root.picking || root.tuning && !root.naming ? 1 : 0.7
+            text: root.naming ? "What do you want to call it?" : root.tuning ? "Settings" : root.picking ? Wallpapers.title(Wallpapers.picture) : root.clipping ? "Search what you've copied" : "Type to search, or ! for commands"
             width: parent.width - 28 - hint.width - 12
             elide: Text.ElideRight
         }
@@ -493,7 +611,7 @@ Section {
             width: Math.min(implicitWidth, 200)
             height: parent.height
             verticalAlignment: Text.AlignVCenter
-            text: root.tuning ? (Prefs.rows[root.row].key === "hidden" ? "Space to turn on or off" : "") : root.picking ? `${Wallpapers.at + 1} of ${Wallpapers.files.length}` : root.clipping ? (!Clips.there ? "Needs cliphist" : root.clips.length === 0 ? (root.searching ? "Nothing found" : "Nothing yet") : `${Math.min(root.at, root.clips.length - 1) + 1} of ${root.clips.length}`) : root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
+            text: root.naming ? "Enter to save" : root.tuning ? (root.leaf === "Saved" ? Looks.code : root.rows[root.row]?.key === "hidden" ? "Space to turn on or off" : "Tab for more") : root.picking ? `${Wallpapers.at + 1} of ${Wallpapers.files.length}` : root.clipping ? (!Clips.there ? "Needs cliphist" : root.clips.length === 0 ? (root.searching ? "Nothing found" : "Nothing yet") : `${Math.min(root.at, root.clips.length - 1) + 1} of ${root.clips.length}`) : root.searching ? (root.found.length === 0 ? "Nothing found" : "") : root.current?.name ?? ""
             font.pixelSize: 15
             elide: Text.ElideRight
         }
@@ -635,7 +753,45 @@ Section {
                 }
             }
         }
-        // Settings: one row each, with what it could be alongside
+        // Settings: pages along the top, then a row for each, with what it could be alongside
+        Repeater {
+            model: Prefs.pages
+
+            Block {
+                id: page
+                required property int index
+                required property string modelData
+                readonly property bool on: root.tab === modelData
+
+                section: root
+                held: !root.tuning
+                hinge: "left"
+                step: index
+                x: index * 120
+                y: 96
+                width: 112
+                height: Theme.tile
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: page.on ? Theme.violet : onto.containsMouse ? Theme.lift : Theme.smoke
+                    Behavior on color { ColorAnimation { duration: 140 * Theme.pace } }
+                }
+                Label {
+                    anchors.centerIn: parent
+                    text: page.modelData
+                    color: page.on ? Theme.ink : Theme.paper
+                    font.pixelSize: 16
+                }
+                MouseArea {
+                    id: onto
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.turnTo(page.modelData)
+                }
+            }
+        }
         Repeater {
             model: Prefs.rows
 
@@ -643,14 +799,17 @@ Section {
                 id: setting
                 required property int index
                 required property var modelData
-                readonly property bool current: root.row === index
-                y: 96 + index * 48
+                // Its place on its own page
+                readonly property int place: index - Prefs.rows.findIndex(one => one.page === modelData.page)
+                readonly property bool away: !root.tuning || root.leafing || root.leaf !== modelData.page
+                readonly property bool current: root.row === place
+                y: 144 + place * 48
 
                 Block {
                     section: root
-                    held: !root.tuning
+                    held: setting.away
                     hinge: "left"
-                    step: setting.index
+                    step: setting.place
                     width: 136
                     height: Theme.tile
 
@@ -678,9 +837,9 @@ Section {
                         readonly property bool on: Prefs.on(setting.modelData.key, modelData[0])
 
                         section: root
-                        held: !root.tuning
+                        held: setting.away
                         hinge: "left"
-                        step: setting.index + 1 + index
+                        step: setting.place + 1 + index
                         width: (328 - (many - 1) * Theme.gap) / many
                         x: 144 + index * (width + Theme.gap)
                         height: Theme.tile
@@ -715,7 +874,7 @@ Section {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                root.row = setting.index;
+                                root.row = setting.place;
                                 root.column = option.index;
                                 Prefs.choose(setting.modelData.key, option.modelData[0]);
                             }
@@ -724,10 +883,123 @@ Section {
                 }
             }
         }
+        // Looks you've saved
+        Repeater {
+            model: 4
+
+            Block {
+                id: kept
+                required property int index
+                readonly property int at: root.looksFrom + index
+                readonly property var look: Looks.list[at] ?? null
+                // Says so if there aren't any
+                readonly property bool none: index === 0 && Looks.list.length === 0
+
+                section: root
+                held: !root.tuning || root.leafing || root.leaf !== "Saved" || (!look && !none)
+                hinge: "left"
+                step: index
+                y: 144 + index * 96
+                width: 472
+                height: 88
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: kept.look && over.containsMouse ? Theme.lift : Theme.smoke
+                    Behavior on color { ColorAnimation { duration: 140 * Theme.pace } }
+                }
+                MouseArea {
+                    id: over
+                    anchors.fill: parent
+                    enabled: kept.look !== null
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.wearLook(kept.at)
+                }
+                Label {
+                    x: 14
+                    y: kept.none ? 14 : 10
+                    text: kept.none ? "Nothing saved yet" : kept.look?.name ?? ""
+                    font.pixelSize: 20
+                    weight: 700
+                }
+                Label {
+                    x: 14
+                    y: 50
+                    width: colours.x - x - 12
+                    text: kept.none ? "Save how it looks now, or paste someone's code in the launcher" : kept.look?.code ?? ""
+                    font.pixelSize: 15
+                    opacity: 0.75
+                    elide: Text.ElideRight
+                }
+                Row {
+                    id: colours
+                    visible: kept.look !== null
+                    x: kept.none ? parent.width : parent.width - width - 14
+                    y: 48
+                    spacing: 4
+                    Repeater {
+                        model: kept.look?.six ?? []
+                        Rectangle {
+                            required property string modelData
+                            width: 24
+                            height: 24
+                            color: modelData
+                        }
+                    }
+                }
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    y: 12
+                    visible: kept.look !== null && (over.containsMouse || bin.containsMouse)
+                    name: "clear"
+                    opacity: bin.containsMouse ? 1 : 0.6
+                    MouseArea {
+                        id: bin
+                        anchors.fill: parent
+                        anchors.margins: -8
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.dropLook(kept.at)
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: kept.look !== null && root.chosen === kept.at
+                    color: "transparent"
+                    border.width: Theme.stroke
+                    border.color: Theme.paper
+                }
+            }
+        }
         Key {
-            held: !root.tuning
-            step: 10
-            y: 576
+            held: !root.tuning || root.leafing || root.leaf !== "Saved"
+            step: 4
+            y: root.foot - 48
+            width: 232
+            ink: Theme.paper
+            edged: true
+            glyph: "plus"
+            name: root.naming ? "Name it up top" : "Save this look"
+            onPressed: root.naming = !root.naming
+        }
+        Key {
+            held: !root.tuning || root.leafing || root.leaf !== "Saved"
+            step: 5
+            x: 240
+            y: root.foot - 48
+            width: 232
+            ink: Theme.paper
+            edged: true
+            glyph: "clips"
+            name: root.copied ? "Copied" : "Copy its code"
+            onPressed: root.copyLook()
+        }
+        Key {
+            held: !root.tuning || root.leafing
+            step: 8
+            y: root.foot
             width: 232
             color: Theme.green
             name: "Enter"
@@ -735,10 +1007,10 @@ Section {
             onPressed: root.close()
         }
         Key {
-            held: !root.tuning
-            step: 11
+            held: !root.tuning || root.leafing
+            step: 9
             x: 240
-            y: 576
+            y: root.foot
             width: 232
             ink: Theme.paper
             name: "Esc"
@@ -789,6 +1061,7 @@ Section {
         property string glyph: ""
         property string name: ""
         property string does: ""
+        property bool edged: false
         signal pressed
 
         section: root
@@ -801,14 +1074,23 @@ Section {
             anchors.fill: parent
             color: button.color
         }
+        Rectangle {
+            anchors.fill: parent
+            visible: button.edged
+            color: "transparent"
+            border.width: Theme.stroke
+            border.color: Theme.idle
+        }
+        // On its own in the middle, or in front of what it says
         Icon {
-            anchors.centerIn: parent
+            x: button.name === "" ? (parent.width - width) / 2 : 12
+            y: (parent.height - height) / 2
             visible: button.glyph !== ""
             name: button.glyph
             color: button.ink
         }
         Row {
-            x: 12
+            x: button.glyph !== "" ? 42 : 12
             height: parent.height
             spacing: 10
             Label {

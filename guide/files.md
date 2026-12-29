@@ -11,6 +11,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Bar.qml` | The window |
 | `Theme.qml` | Colours, sizes and timings |
 | `Prefs.qml` | What you've chosen in the settings |
+| `Looks.qml` | Looks you've saved, and the codes for sharing them |
 | `Hues.qml` | Picks colours from the wallpaper |
 | `Borders.qml` | Tells Hyprland the colours for window borders, kitty the ones for its cursor, and fills in the Discord and Thunar themes |
 
@@ -48,7 +49,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 |---|---|
 | `Launch.qml`<br>`LauncherTile.qml`<br>`AppTile.qml`<br>`PictureTile.qml` | What the launcher finds, the launcher, one tile in it, and one picture in its wallpaper switcher |
 | `Clips.qml`<br>`ClipTile.qml` | What you've copied, and one row of it in the launcher |
-| `Wallpapers.qml`<br>`Wallpaper.qml`<br>`Film.qml`<br>`Backdrop.qml` | Which wallpaper is up, drawing it, playing it if it's a video, and the window it's in |
+| `Wallpapers.qml`<br>`Sun.qml`<br>`Wallpaper.qml`<br>`Film.qml`<br>`Backdrop.qml` | Which wallpaper is up, what part of the day it is, drawing it, playing it if it's a video, and the window it's in |
 | `Capture.qml`<br>`CaptureView.qml`<br>`CaptureWindow.qml`<br>`RecordTile.qml` | Takes screenshots and recordings, what you choose with, the window it's in, and the red tile |
 
 ## Other tiles

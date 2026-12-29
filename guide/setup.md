@@ -47,6 +47,8 @@ Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfol
 | `launcher toggle` | Open the launcher |
 | `launcher clipboard` | Go straight to what you've copied |
 | `launcher settings` | Go straight to the settings |
+| `launcher looks` | Go straight to the looks you've saved |
+| `look wear glass-dots-night` | Put a look on by its code |
 | `clock open timer` | Open the clock. Also takes `calendar`, `focus`, `stopwatch`, `world` and `soon` |
 | `clock timer 10` | Start a 10 minute timer |
 | `clock focus` | Start focusing, or pause it |

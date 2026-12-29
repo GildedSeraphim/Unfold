@@ -70,7 +70,7 @@ Block {
         Label {
             x: 22
             y: root.rise + (root.hottest - root.day.high) * root.unit - 6
-            text: `${root.day.high}°`
+            text: Weather.degrees(root.day.highest)
             font.pixelSize: 15
             weight: 700
         }
@@ -78,7 +78,7 @@ Block {
             x: 22
             // Never on top of the high, on days that barely change
             y: Math.max(root.rise + (root.hottest - root.day.low) * root.unit - 14, root.rise + (root.hottest - root.day.high) * root.unit + 10)
-            text: `${root.day.low}°`
+            text: Weather.degrees(root.day.lowest)
             font.pixelSize: 14
             opacity: 0.75
         }
@@ -90,8 +90,8 @@ Block {
             opacity: root.chosen ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 * Theme.pace } }
             Label { text: Weather.words(root.day.kind); font.pixelSize: 16 }
-            Label { text: root.day.rain < 0.1 ? "No rain" : `${root.day.rain < 10 ? Number(root.day.rain.toFixed(1)) : Math.round(root.day.rain)} mm`; font.pixelSize: 16 }
-            Label { text: `${root.day.wind} km/h`; font.pixelSize: 16 }
+            Label { text: Weather.rainfall(root.day.rain); font.pixelSize: 16 }
+            Label { text: Weather.speed(root.day.wind); font.pixelSize: 16 }
         }
     }
     MouseArea {

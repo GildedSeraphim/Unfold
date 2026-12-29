@@ -58,7 +58,7 @@ Item {
         Sand {
             anchors.fill: parent
             share: Chrono.done ? 0 : root.run.share
-            label: Chrono.done ? "Time's up" : root.run.running ? "Ends " + Qt.formatTime(new Date(root.run.ends), "HH:mm") : root.run.started ? "Paused" : "Scroll to set"
+            label: Chrono.done ? "Time's up" : root.run.running ? "Ends " + Prefs.timeOf(new Date(root.run.ends), false) : root.run.started ? "Paused" : "Scroll to set"
             note: Chrono.clock(root.run.length)
         }
     }

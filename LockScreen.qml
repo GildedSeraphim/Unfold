@@ -194,7 +194,7 @@ Item {
                     Label {
                         id: digit
                         required property int index
-                        readonly property string now: Qt.formatTime(clock.date, "HH:mm").charAt(index)
+                        readonly property string now: Prefs.timeOf(clock.date, true).charAt(index)
                         property real lean: 0
                         onNowChanged: root.open ? over.restart() : text = now
                         Component.onCompleted: text = now
@@ -325,7 +325,7 @@ Item {
                 Label {
                     x: 14
                     y: 2
-                    text: Weather.ready ? `${Weather.now.temp}°` : "..."
+                    text: Weather.ready ? `${Weather.degrees(Weather.now.temp)}` : "..."
                     font.pixelSize: 52
                     weight: 700
                 }

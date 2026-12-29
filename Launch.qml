@@ -10,7 +10,7 @@ Singleton {
 
     // qs -p ~/Github/unfold ipc call launcher toggle
     signal toggled
-    // What to go straight to once it's open: "clips", "settings", or nothing
+    // What to go straight to once it's open: "clips", "settings", "looks", or nothing
     property string wants: ""
     IpcHandler {
         target: "launcher"
@@ -24,6 +24,10 @@ Singleton {
         }
         function settings(): void {
             root.wants = "settings";
+            root.toggled();
+        }
+        function looks(): void {
+            root.wants = "looks";
             root.toggled();
         }
     }
@@ -79,6 +83,7 @@ Singleton {
         ["Record screen", "film", "pink", "capture video recording stop", () => Capture.recording ? Capture.stop() : Capture.startSoon(true)],
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
+        ["Saved looks", "clips", "green", "themes codes share", "looks"],
         ["Timer", "timer", "pink", "clock countdown alarm", () => later("timer")],
         ["Focus", "focus", "violet", "clock pomodoro study", () => later("focus")],
         ["Stopwatch", "watch", "blue", "clock laps", () => later("watch")],
@@ -160,6 +165,12 @@ Singleton {
             return {
                 key: "special", name: Chrono.clock(ms), icon: "", glyph: "timer", hue: "pink", verb: "Enter to start",
                 run: () => Chrono.startTimer(ms)
+            };
+        // Someone's look, like "glass-strip-dots-night"
+        if (/^[a-z]+-[a-z-]+$/i.test(query) && Looks.read(query))
+            return {
+                key: "special", name: "Try this look", icon: "", glyph: "sliders", hue: "violet", verb: "Enter to put it on",
+                opens: "look:" + query, run: () => {}
             };
         const answer = sum(query);
         return answer === null ? null : {

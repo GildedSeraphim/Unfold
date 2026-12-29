@@ -12,6 +12,7 @@ Singleton {
     readonly property var usual: ({
             tiles: "smoke",
             icons: "black",
+            paper: "stays",
             behind: "none",
             numbers: "numbers",
             middle: "clock",
@@ -20,11 +21,22 @@ Singleton {
             clock: "minutes",
             hidden: []
         })
+    // Yours, not the look's, so "Back to normal" leaves them be. New installs go by the system's language.
+    readonly property var local: {
+        const here = Qt.locale();
+        return {
+            hours: /ap/i.test(here.timeFormat(Locale.ShortFormat)) ? "12" : "24",
+            week: here.firstDayOfWeek === Locale.Sunday ? "sunday" : "monday",
+            units: here.measurementSystem === Locale.ImperialUSSystem ? "us" : "metric"
+        };
+    }
 
     // smoke, glass, black or white
     property string tiles: usual.tiles
     // What apps look like: black, or colour for the ones in your icon theme
     property string icons: usual.icons
+    // stays, or sun to change the wallpaper through the day
+    property string paper: usual.paper
     // none, or strip for one long bar behind the tiles
     property string behind: usual.behind
     // What workspaces show: numbers, dots or kanji
@@ -37,29 +49,52 @@ Singleton {
     property string speed: usual.speed
     // minutes or seconds
     property string clock: usual.clock
+    // 24 or 12
+    property string hours: "24"
+    // monday or sunday
+    property string week: "monday"
+    // metric or us
+    property string units: "metric"
     // Tiles you don't want: weather, vitals, media, bluetooth, battery
     property var hidden: usual.hidden
 
     readonly property bool strip: behind === "strip"
     readonly property bool tucks: bar === "tucks"
     readonly property bool seconds: clock === "seconds"
+    readonly property bool halves: hours === "12"
+    readonly property bool us: units === "us"
     readonly property bool dots: numbers === "dots"
     readonly property real pace: ({ calm: 1.6, quick: 0.6 })[speed] ?? 1
     onTilesChanged: Theme.tiles = tiles
     onPaceChanged: Theme.speed = pace
 
-    // What the settings list shows, in order
+    // Minutes past midnight, as "18:42" or "6:42 pm". `short` leaves out the pm.
+    function time(minutes: int, short: bool): string {
+        const h = Math.floor(minutes / 60) % 24;
+        const m = String(minutes % 60).padStart(2, "0");
+        return !halves ? `${String(h).padStart(2, "0")}:${m}` : `${h % 12 || 12}:${m}${short ? "" : h < 12 ? " am" : " pm"}`;
+    }
+    function timeOf(date: date, short: bool): string {
+        return time(date.getHours() * 60 + date.getMinutes(), short);
+    }
+
+    // What the settings show, in order. Saved looks have a page of their own after these.
+    readonly property var pages: ["Look", "Bar", "Time", "Saved"]
     readonly property var rows: [
-        { key: "tiles", name: "Tiles", options: [["smoke", "Smoke"], ["glass", "Glass"], ["black", "Black"], ["white", "White"]] },
-        { key: "icons", name: "App icons", options: [["black", "Black"], ["colour", "Colour"]] },
-        { key: "behind", name: "Behind them", options: [["none", "Nothing"], ["strip", "One strip"]] },
-        { key: "numbers", name: "Workspaces", options: [["numbers", "1 2 3"], ["dots", "Dots"], ["kanji", "一二三"]] },
-        { key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
-        { key: "bar", name: "The bar", options: [["stays", "Stays put"], ["tucks", "Tucks away"]] },
-        { key: "speed", name: "Animations", options: [["calm", "Calm"], ["normal", "Normal"], ["quick", "Quick"]] },
-        { key: "clock", name: "Clock shows", options: [["minutes", "Minutes"], ["seconds", "Seconds"]] },
-        { key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
-        { key: "", name: "Or just", options: [["surprise", "Surprise me"], ["reset", "Back to normal"]] }
+        { page: "Look", key: "tiles", name: "Tiles", options: [["smoke", "Smoke"], ["glass", "Glass"], ["black", "Black"], ["white", "White"]] },
+        { page: "Look", key: "icons", name: "App icons", options: [["black", "Black"], ["colour", "Colour"]] },
+        { page: "Look", key: "behind", name: "Behind them", options: [["none", "Nothing"], ["strip", "One strip"]] },
+        { page: "Look", key: "numbers", name: "Workspaces", options: [["numbers", "1 2 3"], ["dots", "Dots"], ["kanji", "一二三"]] },
+        { page: "Look", key: "paper", name: "Wallpaper", options: [["stays", "Stays put"], ["sun", "Follows the sun"]] },
+        { page: "Look", key: "speed", name: "Animations", options: [["calm", "Calm"], ["normal", "Normal"], ["quick", "Quick"]] },
+        { page: "Look", key: "", name: "Or just", options: [["surprise", "Surprise me"], ["reset", "Back to normal"]] },
+        { page: "Bar", key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
+        { page: "Bar", key: "bar", name: "The bar", options: [["stays", "Stays put"], ["tucks", "Tucks away"]] },
+        { page: "Bar", key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
+        { page: "Time", key: "hours", name: "Clock", options: [["24", "18:42"], ["12", "6:42 pm"]] },
+        { page: "Time", key: "clock", name: "Clock shows", options: [["minutes", "Minutes"], ["seconds", "Seconds"]] },
+        { page: "Time", key: "week", name: "Week starts", options: [["monday", "Monday"], ["sunday", "Sunday"]] },
+        { page: "Time", key: "units", name: "Weather", options: [["metric", "°C, km/h"], ["us", "°F, mph"]] }
     ]
 
     function shows(tile: string): bool {
@@ -94,7 +129,7 @@ Singleton {
     }
 
     function all(): var {
-        return { tiles, icons, behind, numbers, middle, bar, speed, clock, hidden };
+        return { tiles, icons, paper, behind, numbers, middle, bar, speed, clock, hours, week, units, hidden };
     }
     function put(some: var): void {
         // Tiles slide to their new places, but only when it's you moving them
@@ -134,6 +169,9 @@ Singleton {
     Component.onCompleted: {
         try {
             fill(JSON.parse(store.text()));
-        } catch (e) {}
+        } catch (e) {
+            // Nothing saved yet
+            fill(local);
+        }
     }
 }

@@ -15,8 +15,8 @@ Item {
     property int shownOffset: 0
     property bool turning: false
     readonly property date month: new Date(now.getFullYear(), now.getMonth() + shownOffset, 1)
-    // Monday first
-    readonly property int lead: (month.getDay() + 6) % 7
+    readonly property bool sundays: Prefs.week === "sunday"
+    readonly property int lead: (month.getDay() + (sundays ? 0 : 6)) % 7
     readonly property int days: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
     readonly property int today: shownOffset === 0 ? now.getDate() : 0
     onMonthChanged: Dates.want(month.getFullYear())
@@ -159,7 +159,7 @@ Item {
     }
 
     Repeater {
-        model: ["M", "T", "W", "T", "F", "S", "S"]
+        model: root.sundays ? ["S", "M", "T", "W", "T", "F", "S"] : ["M", "T", "W", "T", "F", "S", "S"]
 
         Block {
             id: heading

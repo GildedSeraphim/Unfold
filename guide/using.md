@@ -22,12 +22,27 @@ Hover a tile to open it. These are the things you might not find by yourself.
 
 Type `!settings` in the launcher.
 
+- Tab goes through the pages: Look, Bar, Time and Saved
 - Everything changes as you pick it. Enter keeps it, Escape puts it all back
 - Tiles can be smoke, glass, black or white. White changes the menus too, but not the lock screen or the password prompt
 - App icons are black, so they match the rest of the bar. Colour uses your icon theme instead. The tray always keeps its own
 - Workspaces can be numbers, dots or kanji. Kanji need a font that has them, like `noto-fonts-cjk`
 - Tucks away folds the bar into the top of the screen and gives windows the space. Touch the top edge to get it back. It also looks in when you change workspace
 - Surprise me shuffles the look. It leaves alone what's shown and how the bar behaves
+- Time has a 12 hour clock, weeks that start on Sunday, and °F with mph. A new install goes by your system's language
+
+### A wallpaper for the time of day
+
+Follows the sun puts up Morning when the sun rises, Dusk around sunset, and Night after that, with the colours to match. It keeps to the moving ones if that's what you had up. Picking a wallpaper yourself stops it.
+
+To use your own pictures, put three called `Morning`, `Dusk` and `Night` in the `Wallpaper` folder instead.
+
+### Saved looks and codes
+
+- Save this look keeps the tiles, layout, colours and wallpaper you have now. Click one to put it on, or point at it for a cross. It keeps up to twelve
+- Copy its code gives you something short to share, like `glass-strip-dots-night`
+- Paste a code into the launcher and press Enter to try it. Then Enter keeps it, and Escape goes back to yours
+- Codes only ever change how it looks. Your clock, units and hidden tiles stay as they are. Wallpapers are only in there if they're ones unfold comes with
 
 ## Clipboard
 

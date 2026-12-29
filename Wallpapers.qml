@@ -19,11 +19,40 @@ Singleton {
     readonly property string picture: files.includes(chosen) || !looked && all.includes(chosen) ? chosen : spare
     readonly property int at: files.indexOf(picture)
 
+    // Picking one yourself stops it following the sun
     function use(path: string): void {
-        if (!files.includes(path) || path === chosen)
+        if (!files.includes(path))
+            return;
+        if (Prefs.paper === "sun")
+            Prefs.put({ paper: "stays" });
+        change(path);
+    }
+    function change(path: string): void {
+        if (path === "" || path === chosen)
             return;
         chosen = path;
         store.setText(path);
+    }
+
+    // The picture with this name. Moving or still, whichever you'd rather, if there are both.
+    function named(name: string, live: bool): string {
+        const all = files.filter(path => title(path).toLowerCase().replace(/ live$/, "") === name);
+        return all.find(path => moves(path) === live) ?? all[0] ?? "";
+    }
+    // Through the day: Morning, Dusk and Night. Your own pictures work too, if they're called that.
+    readonly property string phase: Prefs.paper === "sun" && files.length > 0 ? Sun.phase : ""
+    onPhaseChanged: Qt.callLater(settle)
+    // Videos turn up a moment after the pictures do
+    onFilesChanged: if (phase !== "") Qt.callLater(settle)
+    function settle(): void {
+        if (phase !== "" && (looked || !moves(chosen)))
+            change(named(phase, moves(chosen)));
+    }
+    onLookedChanged: settle()
+    function follow(live: bool): void {
+        Prefs.put({ paper: "sun" });
+        if (phase !== "")
+            change(named(phase, live));
     }
     // Goes round at the ends
     function step(by: int): void {
