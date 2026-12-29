@@ -75,10 +75,10 @@ unfold works without any of these. Each one switches something on.
 | Locking when you're away | `hypridle` |
 | Messages when a timer ends | `libnotify` |
 | The sound when a timer ends | `sound-theme-freedesktop` |
-| App icons | `papirus-icon-theme` |
+| App icons in colour | `papirus-icon-theme` |
 | Kanji on the workspaces | `noto-fonts-cjk` |
 
-To use other icons, change `IconTheme` at the top of `shell.qml`.
+To use other colour icons, change `IconTheme` at the top of `shell.qml`. To add a black one, see [logos](../logos/README.md#adding-one).
 
 ## Hyprland extras
 

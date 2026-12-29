@@ -14,7 +14,8 @@ Block {
     readonly property var buttons: [...(notice?.actions ?? [])].filter(a => a.identifier !== "default" && a.text).slice(0, 2)
     readonly property bool leaving: going.running
 
-    readonly property string icon: Notices.icon(notice)
+    readonly property var mark: Notices.mark(notice)
+    readonly property string icon: mark ? mark.logo : Notices.icon(notice)
     // Someone's face, a screenshot, a cover. Most don't have one.
     readonly property string photo: Notices.photo(notice)
     readonly property bool pictured: photo !== "" && picture.status !== Image.Error
@@ -111,17 +112,23 @@ Block {
         Image {
             id: logo
             anchors.centerIn: parent
-            width: 26
-            height: 26
+            width: root.mark ? 22 : 26
+            height: width
             source: root.icon
             sourceSize: Qt.size(64, 64)
             asynchronous: true
             mipmap: true
         }
+        Icon {
+            anchors.centerIn: parent
+            visible: name !== ""
+            name: root.mark?.glyph ?? ""
+            color: Theme.ink
+        }
         // For apps with no icon
         Label {
             anchors.centerIn: parent
-            visible: logo.status !== Image.Ready && logo.status !== Image.Loading
+            visible: !root.mark?.glyph && logo.status !== Image.Ready && logo.status !== Image.Loading
             text: root.app.charAt(0).toUpperCase()
             color: Theme.ink
             font.pixelSize: 20

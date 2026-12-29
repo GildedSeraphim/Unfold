@@ -24,6 +24,7 @@ Type `!settings` in the launcher.
 
 - Everything changes as you pick it. Enter keeps it, Escape puts it all back
 - Tiles can be smoke, glass, black or white. White changes the menus too, but not the lock screen or the password prompt
+- App icons are black, so they match the rest of the bar. Colour uses your icon theme instead. The tray always keeps its own
 - Workspaces can be numbers, dots or kanji. Kanji need a font that has them, like `noto-fonts-cjk`
 - Tucks away folds the bar into the top of the screen and gives windows the space. Touch the top edge to get it back. It also looks in when you change workspace
 - Surprise me shuffles the look. It leaves alone what's shown and how the bar behaves

@@ -58,11 +58,12 @@ Singleton {
 
     readonly property var apps: DesktopEntries.applications.values.filter(entry => !entry.noDisplay && entry.name !== "").map(entry => {
         const rank = everyday.findIndex(kind => entry.categories.includes(kind));
+        const mark = Marks.on ? Marks.app(entry) : null;
         return {
             key: entry.id,
             name: entry.name,
-            icon: Quickshell.iconPath(entry.icon, true),
-            glyph: "",
+            icon: mark ? mark.logo : Quickshell.iconPath(entry.icon, true),
+            glyph: mark ? mark.glyph : "",
             // By name, so a change of colours doesn't rebuild the whole list
             hue: Theme.hueFor(entry.name),
             words: [entry.genericName, ...entry.keywords].join(" ").toLowerCase(),

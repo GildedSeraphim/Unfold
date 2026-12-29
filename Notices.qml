@@ -49,6 +49,17 @@ Singleton {
         const path = image.slice(named.length);
         return path.startsWith("/") ? Wallpapers.url(path) : "";
     }
+    function sender(notice: var): var {
+        return (notice.desktopEntry ? DesktopEntries.byId(notice.desktopEntry) : null) ?? (notice.appName ? DesktopEntries.heuristicLookup(notice.appName) : null);
+    }
+    // The app's black icon, or null to use its own
+    function mark(notice: var): var {
+        if (!notice || !Marks.on)
+            return null;
+        const app = sender(notice);
+        const found = app ? Marks.app(app) : Marks.find([notice.appName ?? ""], []);
+        return found.logo || found.glyph ? found : null;
+    }
     // The app's own icon: the one it sent, or the one in your launcher
     function icon(notice: var): string {
         if (!notice)
@@ -57,8 +68,7 @@ Singleton {
         // Some send the picture as the icon too. Once is enough.
         if (sent !== "" && sent !== photo(notice))
             return sent;
-        const app = (notice.desktopEntry ? DesktopEntries.byId(notice.desktopEntry) : null) ?? (notice.appName ? DesktopEntries.heuristicLookup(notice.appName) : null);
-        return iconUrl(app?.icon ?? "");
+        return iconUrl(sender(notice)?.icon ?? "");
     }
 
     // How long it stays out, in ms. Urgent ones wait for you.

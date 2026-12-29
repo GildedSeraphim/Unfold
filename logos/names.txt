@@ -1,0 +1,259 @@
+1password
+alacritty orgalacrittyalacritty
+androidstudio
+anki
+anydesk
+anytype
+appimage appimagelauncher appimagelaunchersettings
+applemusic
+arc
+ardour
+arduino
+aseprite
+audacity orgaudacityteamaudacity tenacity
+audiobookshelf
+autodesk
+bambulab
+battledotnet
+bitwarden
+blender orgblenderblender
+brave bravebrowser combravebrowser
+bruno
+cachyos cachyoshello orgcachyoshello cachyospi cachyospackageinstaller orgcachyoskernelmanager cachyoskernelmanager
+claude comanthropicclaude claudedesktop
+clion
+cloudflare
+cmake cmakegui cmakesetup
+corsair
+crunchyroll
+curseforge
+cursor
+datagrip
+davinciresolve
+dbeaver
+deezer
+deluge
+discord vesktop devvencordvesktop equibop webcord legcord armcord comdiscordappdiscord discordcanary discordptb
+docker dockerdesktop
+dropbox
+duckduckgo
+ea
+eclipseide
+element elementdesktop imriotriot
+elgato
+epicgames
+evernote
+expressvpn
+figma
+filezilla
+firefoxbrowser firefox firefoxesr orgmozillafirefox firefoxdeveloperedition firefoxnightly
+flathub
+floorp ablazefloorp
+freecad
+freetube
+ghostty commitchellhghostty
+gimp orggimpgimp gimp3
+github githubdesktop
+githubcopilot
+gitkraken
+gitlab
+gmail
+gnometerminal orggnometerminal
+gnuemacs emacs
+godotengine godot orggodotenginegodot
+gogdotcom
+goland
+googlecalendar
+googlechrome chrome comgooglechrome chromium orgchromiumchromium ungoogledchromium chromiumbrowser
+googledrive
+googlegemini
+googlemaps
+googlemeet
+helix helixeditor hx
+heroicgameslauncher heroic comheroicgameslauncherhgl
+homeassistant
+htop
+hyper
+inkscape orginkscapeinkscape
+insomnia
+instagram
+intellijidea idea intellijideacommunity intellijideaultimate jetbrainsidea
+itchdotio
+jellyfin jellyfinmediaplayer
+jetbrains
+jitsi
+joplin
+jupyter
+kdenlive orgkdekdenlive
+keepassxc orgkeepassxckeepassxc
+kicad
+kitty
+kodi
+krita orgkdekrita
+lapce
+lastdotfm
+lastpass
+latex
+leagueoflegends
+libreofficebase
+libreofficecalc
+libreofficedraw
+libreofficeimpress
+libreofficemath
+libreofficewriter writer
+librewolf
+lmms
+lmstudio
+localsend
+logseq
+lutris netlutrislutris
+mattermost
+mega
+messenger
+microeditor micro
+modrinth modrinthapp
+mpv
+mullvad mullvadvpn mullvadbrowser
+mumble
+musicbrainz
+neovim nvim orgneovimnvim neovide
+netflix
+newpipe
+nextcloud
+nordvpn
+notion
+obsidian mdobsidianobsidian
+obsstudio obs comobsprojectstudio
+octave
+octoprint
+ollama
+onlyoffice onlyofficedesktopeditors orgonlyofficedesktopeditors
+openjdk jconsolejavaopenjdk jshelljavaopenjdk openjdkjava java
+openscad
+openstreetmap
+openvpn
+opera operastable
+operagx
+osu
+overleaf
+owncloud
+penpot
+perplexity
+phpstorm
+playstation
+plex plexmediaplayer
+podman
+postman
+proton
+protoncalendar
+protondrive
+protonmail
+protonvpn protonvpnappgtk protonvpnlogo
+pycharm pycharmcommunity pycharmprofessional jetbrainspycharm
+python
+qbittorrent orgqbittorrentqbittorrent
+qemu
+qt qt6ct qt5ct designer assistant linguist qdbusviewer
+r
+raycast
+razer
+rclone
+retroarch orglibretroretroarch
+revoltdotchat
+rider
+riotgames
+roblox
+rocketdotchat
+rstudioide rstudio
+rubymine
+rustdesk
+safari
+session
+shazam
+signal signaldesktop orgsignalsignal
+simplex
+snapcraft
+soundcloud
+sourcetree
+spotify spotifyclient comspotifyclient spotifylauncher
+stackblitz
+steam steamnative steamruntime comvalvesoftwaresteam
+stremio
+sublimetext sublime
+surfshark
+syncthing syncthinggtk syncthingui
+tailscale trayscale
+teamspeak
+teamviewer
+telegram telegramdesktop orgtelegramdesktop
+threema
+thunderbird orgmozillathunderbird betterbird
+ticktick
+tidal
+todoist
+torbrowser torbrowserlauncher tor
+transmission transmissiongtk transmissionqt
+trello
+tuta
+twitch
+ubisoft
+unity
+unrealengine
+valorant
+viber
+vim gvim
+virtualbox oraclevmvirtualbox
+vivaldi vivaldistable
+vlcmediaplayer vlc orgvideolanvlc
+vscodium codium
+warp
+webstorm
+wezterm orgwezfurlongwezterm
+whatsapp
+windsurf
+wine
+wire
+wireguard
+wireshark
+wolframmathematica mathematica
+xcode
+xfce
+youtube
+youtubemusic thchytubemusic
+zedindustries zed devzedzed zeditor
+zenbrowser zen appzenbrowserzen
+zotero
+zulip
+visualstudiocode code codeoss comvisualstudiocode comvisualstudiocodeoss vscode
+slack comslackslack
+teams microsoftteams teamsforlinux
+dolphinemu orgdolphinemudolphinemu
+@folder thunar thunarfilemanager orgxfcethunar thunarbulkrename dolphin orgkdedolphin nautilus orggnomenautilus nemo pcmanfm pcmanfmqt files filemanager yazi yazifilemanager ranger lf doublecmd krusader
+@sliders easyeffects comgithubwwmmeasyeffects pwvucontrol comsaivertpwvucontrol pavucontrol orgpulseaudiopavucontrol envy24control hdajackretask hdspconf hdspmixer hwmixvolume thunarsettings thunarpreferences nwglook gtksettings systemsettings settings gnomecontrolcenter orggnomesettings uuctl helvum qpwgraph damx
+@pulse btop amdgputop battop hwmonitor nvtop missioncenter iomissioncentermissioncenter resources orggnomesystemmonitor systemmonitor orgkdeplasmasystemmonitor radeontop
+@chip vkcube vkcubepp vulkancube lstopo hwloc orgcachyosscxmanager schedextguimanager cpux corectrl
+@battery tlpui
+@terminal foot footclient footserver konsole orgkdekonsole orggnomeconsole kgx xterm terminator tilix rio
+@box shelly comshellyorgshelly stowaway xarchiver ark orgkdeark fileroller orggnomefileroller peazip pamac pamacmanager octopi bauh discover orgkdediscover gnomesoftware orggnomesoftware
+@shield eduvpn orgeduvpnclient letsconnect orgletsconnectvpnclient gufw firewallconfig
+@printer cups manageprinting systemconfigprinter simplescan
+@pencil swash devlemmyswash swappy satty kolourpaint drawing pinta xournalpp comgithubxournalppxournalpp
+@picture qview cominterversehqqview gwenview orgkdegwenview loupe orggnomeloupe eog feh imv nomacs geeqie ristretto shotwell digikam darktable rawtherapee
+@film zoom uszoomzoom shotcut orgshotcutshotcut celluloid haruna smplayer totem orggnometotem showtime openshot pitivi losslesscut
+@camera qv4l2 qvidcap cheese guvcview flameshot orgflameshotflameshot spectacle orgkdespectacle snapshot orggnomesnapshot
+@columns meld orggnomemeld kdiff3 noctalia devnoctalianoctalia
+@text texteditor gedit kate orgkdekate kwrite orggnometexteditor mousepad xed leafpad featherpad notepadqq
+@calculator calculator orggnomecalculator kcalc orgkdekcalc galculator qalculate qalculategtk
+@find rofi rofithemeselector wofi fuzzel ulauncher
+@screen vmware vmwareworkstation vmwareplayer virtmanager virtualmachinemanager gnomeboxes orggnomeboxes
+@menu flightdeck
+@timer unfold clocks orggnomeclocks
+@book calibre calibregui evince orggnomeevince okular orgkdeokular zathura papers orggnomepapers foliate
+@key seahorse orggnomeseahorsepasswords kwalletmanager
+@gamepad minecraft minecraftlauncher prismlauncher gamescope mangohud
+@bluetooth blueman bluemanmanager overskride
+@wifi nmconnectioneditor iwgtk
+@mouse piper solaar
+@drive gparted gnomedisks orggnomediskutility ventoy balenaetcher filelight baobab orggnomebaobab
+@soon gnomecalendar orggnomecalendar
+@sun weather orggnomeweather

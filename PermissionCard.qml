@@ -111,7 +111,7 @@ Item {
 
         const known = [["org.freedesktop.policykit.exec", "terminal"], ["org.freedesktop.udisks", "drive"], ["org.freedesktop.NetworkManager", "wifi"], ["org.bluez", "bluetooth"], ["org.freedesktop.systemd", "sliders"], ["org.freedesktop.login", "power"]].find(one => action.startsWith(one[0]));
         glyph = known ? known[1] : "lock";
-        picture = known || !icon ? "" : Quickshell.iconPath(icon, true);
+        picture = known || !icon ? "" : Marks.on ? Marks.find([icon], []).logo : Quickshell.iconPath(icon, true);
     }
 
     function choose(who: var): void {

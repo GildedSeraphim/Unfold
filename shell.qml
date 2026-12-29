@@ -1,4 +1,4 @@
-// App icons. Falls back to the usual ones if Papirus isn't installed.
+// App icons when they're in colour. Falls back to the usual ones if Papirus isn't installed.
 //@ pragma IconTheme Papirus
 
 import Quickshell

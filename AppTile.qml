@@ -70,7 +70,8 @@ Block {
                 Image {
                     id: picture
                     anchors.centerIn: parent
-                    width: root.big ? parent.width : 26
+                    // Black ones fill their space, so they're a bit smaller
+                    width: root.big ? parent.width - (Marks.on ? 8 : 0) : Marks.on ? 22 : 26
                     height: width
                     sourceSize: Qt.size(144, 144)
                     source: root.item.icon

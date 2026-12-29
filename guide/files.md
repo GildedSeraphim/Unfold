@@ -27,6 +27,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Reach.qml` | The part of the screen a section can be clicked in |
 | `MeterFace.qml`<br>`SwitchFace.qml` | What a closed tile looks like |
 | `Icon.qml`<br>`LiveIcon.qml` | The icons, and the ones that change with a level |
+| `Marks.qml`<br>`logos/` | Picks a black icon for each app, and the logos it picks from |
 | `Flip.qml` | Text that folds over when it changes |
 | `Roller.qml` | Scrolling |
 

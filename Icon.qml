@@ -72,6 +72,20 @@ Item {
             up: { fill: "M8.5 18h3V9H16l-6-7-6 7h4.500z", line: "" },
             power: { fill: "", line: "M10 1.5v9M6 5H3v12h14V5h-3" },
             restart: { fill: "M10 0l5 4.5L10 9z", line: "M11 4.5H4v12h12V9" },
+            folder: { fill: "M2 3h7v3h9v11H2z", line: "" },
+            code: { fill: "", line: "M7 5l-5 5 5 5M13 5l5 5-5 5" },
+            text: { fill: "", line: "M4 2h12v16H4zM7 7h6M7 12h4" },
+            chat: { fill: "M2 3h16v11h-8l-4 4v-4H2z", line: "" },
+            mail: { fill: "", line: "M2 4h16v12H2zM2 5l8 6 8-6" },
+            shield: { fill: "M3 2h14v9l-7 7-7-7z", line: "" },
+            box: { fill: "M2 3h16v4H2zM8 10h4v2H8z", line: "M4 7v10h12V7" },
+            printer: { fill: "M5 2h10v4H5zM2 7h16v7H2z", line: "M6 14v4h8v-4" },
+            book: { fill: "M3 2h4v16H3z", line: "M3 3h13v14H3z" },
+            pencil: { fill: "M13 2l5 5L7 18H2v-5z", line: "" },
+            pulse: { fill: "", line: "M1 10h4l3-7 4 14 3-7h4" },
+            columns: { fill: "M3 3h6v14H3z", line: "M3 3h14v14H3z" },
+            chart: { fill: "M3 11h3v6H3zM8.5 7h3v10h-3zM14 3h3v14h-3z", line: "" },
+            key: { fill: "", line: "M3 3h7v7H3zM10 10l8 8M14 14l3-3" },
             headphones: { fill: "M1 11h5v8H1zM14 11h5v8h-5z", line: "M3 12V3h14v9" }
         })
     // Can be set directly, for a drawing that isn't in the list

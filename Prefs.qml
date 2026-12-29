@@ -11,6 +11,7 @@ Singleton {
 
     readonly property var usual: ({
             tiles: "smoke",
+            icons: "black",
             behind: "none",
             numbers: "numbers",
             middle: "clock",
@@ -22,6 +23,8 @@ Singleton {
 
     // smoke, glass, black or white
     property string tiles: usual.tiles
+    // What apps look like: black, or colour for the ones in your icon theme
+    property string icons: usual.icons
     // none, or strip for one long bar behind the tiles
     property string behind: usual.behind
     // What workspaces show: numbers, dots or kanji
@@ -48,6 +51,7 @@ Singleton {
     // What the settings list shows, in order
     readonly property var rows: [
         { key: "tiles", name: "Tiles", options: [["smoke", "Smoke"], ["glass", "Glass"], ["black", "Black"], ["white", "White"]] },
+        { key: "icons", name: "App icons", options: [["black", "Black"], ["colour", "Colour"]] },
         { key: "behind", name: "Behind them", options: [["none", "Nothing"], ["strip", "One strip"]] },
         { key: "numbers", name: "Workspaces", options: [["numbers", "1 2 3"], ["dots", "Dots"], ["kanji", "一二三"]] },
         { key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
@@ -90,7 +94,7 @@ Singleton {
     }
 
     function all(): var {
-        return { tiles, behind, numbers, middle, bar, speed, clock, hidden };
+        return { tiles, icons, behind, numbers, middle, bar, speed, clock, hidden };
     }
     function put(some: var): void {
         // Tiles slide to their new places, but only when it's you moving them
