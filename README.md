@@ -13,14 +13,14 @@ Everything opens out of the tile it belongs to.
 
 ## Install
 
-You need [Hyprland](https://hypr.land) and [Quickshell](https://quickshell.org).
+You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`.
 
 ```sh
 git clone https://github.com/ItsXyzzy/Unfold ~/Github/unfold
 qs -p ~/Github/unfold
 ```
 
-It runs beside the bar you already have, and Ctrl+C stops it.
+It runs beside the bar you already have, but covers your wallpaper with its own. Ctrl+C stops it and puts yours back.
 
 Like it? Two things to do next:
 
